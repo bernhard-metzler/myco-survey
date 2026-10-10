@@ -1,7 +1,7 @@
 # MycoSurvey - A program for measuring microscopic features of fungi
 # Copyright (C) 2024 Bernhard Metzler
 #
-# This program is free software; you can redistribute it an d /or modify it
+# This program is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by the Free
 # Software Foundation; either version 3 of the License, or (at your option)
 # any later version.
@@ -70,10 +70,11 @@ class SettingsDialog(QDialog):
         self.btSaveCancel.rejected.connect(self.reject)
 
     def selectProjectsDirectory(self):
-        options = QFileDialog.Options()
         directoryName = QFileDialog.getExistingDirectory(
-            self, self.tr("Select Projects Directory"))
-        self.edProjectsDirectory.setText(directoryName)
+            self, self.tr("Select Projects Directory"),
+            self.edProjectsDirectory.text())
+        if directoryName:
+            self.edProjectsDirectory.setText(directoryName)
 
     def selectLineColor(self):
         color = QColorDialog.getColor()

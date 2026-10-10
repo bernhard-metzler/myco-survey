@@ -1,7 +1,7 @@
 # MycoSurvey - A program for measuring microscopic features of fungi
 # Copyright (C) 2024 Bernhard Metzler
 #
-# This program is free software; you can redistribute it an d /or modify it
+# This program is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by the Free
 # Software Foundation; either version 3 of the License, or (at your option)
 # any later version.
@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 from PyQt5.QtCore import Qt, QSize, QTranslator
-from PyQt5.QtGui import QImage, QPixmap, QIcon, QPalette, QPainter
+from PyQt5.QtGui import QImage, QPixmap, QIcon, QPainter
 from PyQt5.QtWidgets import (QMessageBox, QMainWindow, QWidget, QMenu,
                              QAction, QFileDialog, QHBoxLayout, QToolBar,
                              QSplitter, QSplashScreen, QToolButton,
@@ -44,6 +44,25 @@ CALIBRATIONS_FILE_PATH = "MycoSurvey.cal"
 
 MEASUREMENT_TYPE_SPORE: int = 1
 MEASUREMENT_TYPE_LENGTH: int = 2
+
+
+def writeFileAtomic(filePath, text):
+    """Write text to filePath without ever leaving a truncated file.
+
+    The text is first written to a temporary file in the same directory,
+    which then replaces the target file in a single step.
+    """
+    tmpFilePath = filePath + ".tmp"
+    try:
+        with open(tmpFilePath, "w") as tmpFile:
+            tmpFile.write(text)
+            tmpFile.flush()
+            os.fsync(tmpFile.fileno())
+        os.replace(tmpFilePath, filePath)
+    except OSError:
+        if os.path.exists(tmpFilePath):
+            os.remove(tmpFilePath)
+        raise
 
 
 class Measurement:
@@ -309,7 +328,7 @@ class MycoSurvey(QMainWindow):
 
         try:
             self.loadSettingsData()
-        except IOError:
+        except (OSError, ValueError):
             self.settingsData = {"Version": VERSION, "ProjectsDirectory": "",
                                  "LineColor": "#241f31", "LineSize": 3,
                                  "FontColor": "#000000", "FontSize": 12,
@@ -319,8 +338,18 @@ class MycoSurvey(QMainWindow):
         try:
             self.loadCalibrationData()
             self.calibrationPanel.updateTable()
-        except IOError:
+        except OSError:
             pass
+        except ValueError:
+            # Keep the damaged file, so that the next save does not
+            # overwrite calibrations which might still be recoverable.
+            backupFilePath = CALIBRATIONS_FILE_PATH + ".bak"
+            os.replace(CALIBRATIONS_FILE_PATH, backupFilePath)
+            self.calibrationData = []
+            QMessageBox.critical(
+                self, "MycoSurvey",
+                self.tr("Error: The calibration file is damaged. "
+                        "It has been renamed to %s.") % backupFilePath)
 
     def setCalibrationMode(self):
         self.measurementPanel.hide()
@@ -392,24 +421,23 @@ class MycoSurvey(QMainWindow):
             self, self.tr("Select Image"), "",
             self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"),
             options=options)
-        if imageFileName:
-            try:
-                image = QImage(imageFileName)
-                graphicsView = GraphicsView(self)
-                graphicsView.setPixmap(QPixmap.fromImage(image))
-                self.graphicsViews.append(graphicsView)
-                tabTitle, _ = os.path.splitext(
-                    os.path.basename(imageFileName))
-                self.graphicsTab.addTab(graphicsView, tabTitle)
-                self.calibrationMeasurementAct.setEnabled(True)
-                self.updateZoomActions()
-            except IOError:
-                QMessageBox.information(
-                    self, "MycoSurvey",
-                    self.tr("Error: Cannot open file: %s") % imageFileName)
-                return
-        else:
+        if not imageFileName:
             self.cancelCalibration()
+            return
+        image = QImage(imageFileName)
+        if image.isNull():
+            QMessageBox.information(
+                self, "MycoSurvey",
+                self.tr("Error: Cannot open file: %s") % imageFileName)
+            self.cancelCalibration()
+            return
+        graphicsView = GraphicsView(self)
+        graphicsView.setPixmap(QPixmap.fromImage(image))
+        self.graphicsViews.append(graphicsView)
+        tabTitle, _ = os.path.splitext(os.path.basename(imageFileName))
+        self.graphicsTab.addTab(graphicsView, tabTitle)
+        self.calibrationMeasurementAct.setEnabled(True)
+        self.updateZoomActions()
 
     def deleteCalibration(self):
         selectedIndexes = (
@@ -431,15 +459,12 @@ class MycoSurvey(QMainWindow):
         self.cancelCalibration()
 
     def loadCalibrationData(self):
-        calibrationsFile = open(CALIBRATIONS_FILE_PATH)
-        self.calibrationData = json.load(calibrationsFile)
-        calibrationsFile.close()
+        with open(CALIBRATIONS_FILE_PATH) as calibrationsFile:
+            self.calibrationData = json.load(calibrationsFile)
 
     def saveCalibrationData(self):
         jsonString = json.dumps(self.calibrationData, indent=4)
-        calibrationFile = open(CALIBRATIONS_FILE_PATH, "w")
-        calibrationFile.write(jsonString)
-        calibrationFile.close()
+        writeFileAtomic(CALIBRATIONS_FILE_PATH, jsonString)
 
     def cancelCalibration(self):
         """Leave the calibration editing and discard the image."""
@@ -449,7 +474,8 @@ class MycoSurvey(QMainWindow):
         self.calibrationPanel.btSave.setVisible(False)
         self.calibrationPanel.btCancel.setVisible(False)
         self.calibrationMeasurementAct.setEnabled(False)
-        self.graphicsViews[0].resetScene()
+        for graphicsView in self.graphicsViews:
+            graphicsView.resetScene()
         self.graphicsViews = []
         self.graphicsTab.clear()
         self.updateZoomActions()
@@ -490,20 +516,21 @@ class MycoSurvey(QMainWindow):
             for fileIndex in range(fileCount):
                 imageFileName = dlg.lwImageFiles.item(fileIndex).toolTip()
                 self.project.addImage(imageFileName)
-                try:
-                    image = QImage(imageFileName)
-                    if (image.width() != calibrationImageWidth
-                            or image.height() != calibrationImageHeight):
-                        QMessageBox.critical(
-                            self, "MycoSurvey",
-                            self.tr("Error: Mismatch of image dimensions "
-                                    "with dimensions of  calibration image."))
-                        return
-                except IOError:
+                image = QImage(imageFileName)
+                if image.isNull():
                     QMessageBox.critical(
                         self, "MycoSurvey",
                         self.tr("Error: Cannot open file: %s")
                         % imageFileName)
+                    self.closeProject()
+                    return
+                if (image.width() != calibrationImageWidth
+                        or image.height() != calibrationImageHeight):
+                    QMessageBox.critical(
+                        self, "MycoSurvey",
+                        self.tr("Error: Mismatch of image dimensions "
+                                "with dimensions of  calibration image."))
+                    self.closeProject()
                     return
                 graphicsView = GraphicsView(self)
                 graphicsView.setPixmap(QPixmap.fromImage(image))
@@ -536,39 +563,55 @@ class MycoSurvey(QMainWindow):
             self.tr("MycoSurvey Project (*.mpj)"), options=options)
         if not fileName:
             return
-        projectFile = open(fileName)
-        projectData = json.load(projectFile)
-        projectFile.close()
-        imageFileNames = projectData["ImageFiles"]
-        calibrationName = projectData["CalibrationName"]
-        calibrationScale = projectData["CalibrationScale"]
-        measurements = projectData["Measurements"]
+        try:
+            with open(fileName) as projectFile:
+                projectData = json.load(projectFile)
+            imageFileNames = projectData["ImageFiles"]
+            calibrationName = projectData["CalibrationName"]
+            calibrationScale = projectData["CalibrationScale"]
+            measurements = projectData["Measurements"]
+        except (OSError, ValueError, KeyError, TypeError):
+            QMessageBox.critical(
+                self, "MycoSurvey",
+                self.tr("Error: Cannot open file: %s") % fileName)
+            return
 
         self.project = MeasurementProject(calibrationName, calibrationScale)
-        for imageFileName in imageFileNames:
-            self.project.addImage(imageFileName)
-            try:
+        try:
+            for imageFileName in imageFileNames:
+                self.project.addImage(imageFileName)
                 image = QImage(imageFileName)
-            except IOError:
-                QMessageBox.critical(
-                    self, "MycoSurvey",
-                    self.tr("Error: Cannot open file: %s") % imageFileName)
-                return
-            graphicsView = GraphicsView(self)
-            graphicsView.setPixmap(QPixmap.fromImage(image))
-            graphicsView.addScaleBar()
-            self.graphicsViews.append(graphicsView)
-            tabTitle, _ = os.path.splitext(os.path.basename(imageFileName))
-            self.graphicsTab.addTab(graphicsView, tabTitle)
-        for measurement in measurements:
-            imageIndex = measurement["ImageIndex"]
-            scenePoints = measurement["ScenePoints"]
-            if measurement["Type"] == "Spore":
-                self.graphicsViews[imageIndex].importSporeMeasurement(
-                    scenePoints)
-            elif measurement["Type"] == "Length":
-                self.graphicsViews[imageIndex].importLengthMeasurement(
-                    scenePoints)
+                if image.isNull():
+                    QMessageBox.critical(
+                        self, "MycoSurvey",
+                        self.tr("Error: Cannot open file: %s")
+                        % imageFileName)
+                    self.closeProject()
+                    return
+                graphicsView = GraphicsView(self)
+                graphicsView.setPixmap(QPixmap.fromImage(image))
+                graphicsView.addScaleBar()
+                self.graphicsViews.append(graphicsView)
+                tabTitle, _ = os.path.splitext(
+                    os.path.basename(imageFileName))
+                self.graphicsTab.addTab(graphicsView, tabTitle)
+            for measurement in measurements:
+                imageIndex = measurement["ImageIndex"]
+                scenePoints = measurement["ScenePoints"]
+                if measurement["Type"] == "Spore":
+                    self.graphicsViews[imageIndex].importSporeMeasurement(
+                        scenePoints)
+                elif measurement["Type"] == "Length":
+                    self.graphicsViews[imageIndex].importLengthMeasurement(
+                        scenePoints)
+        except (KeyError, IndexError, TypeError, ValueError,
+                ZeroDivisionError):
+            # Invalid content in an otherwise readable project file
+            QMessageBox.critical(
+                self, "MycoSurvey",
+                self.tr("Error: Cannot open file: %s") % fileName)
+            self.closeProject()
+            return
         self.updateActions()
         self.setOpenProjectMode(True)
 
@@ -579,6 +622,8 @@ class MycoSurvey(QMainWindow):
             self, self.tr("Save Project"),
             self.settingsData["ProjectsDirectory"],
             self.tr("MycoSurvey Project (*.mpj)"), options=options)
+        if not fileName:
+            return
         try:
             _, fileExtension = os.path.splitext(fileName)
             if fileExtension == "":
@@ -592,9 +637,7 @@ class MycoSurvey(QMainWindow):
             for measurement in self.project.lengthMeasurements:
                 projectData["Measurements"].append(measurement.getData())
             jsonString = json.dumps(projectData, indent=4)
-            projectFile = open(fileName, "w")
-            projectFile.write(jsonString)
-            projectFile.close()
+            writeFileAtomic(fileName, jsonString)
         except IOError:
             QMessageBox.critical(self, "MycoSurvey",
                                  self.tr("Error: Cannot save project."))
@@ -607,6 +650,8 @@ class MycoSurvey(QMainWindow):
             self, self.tr("Export Image"),
             self.settingsData["ProjectsDirectory"],
             self.tr("Images (*.jpeg *.jpg *.JPEG *.JPG)"), options=options)
+        if not fileName:
+            return
         try:
             _, fileExtension = os.path.splitext(fileName)
             if fileExtension == "":
@@ -635,43 +680,47 @@ class MycoSurvey(QMainWindow):
             self, self.tr("Export Data"),
             self.settingsData["ProjectsDirectory"],
             self.tr("Text File (*.csv)"), options=options)
+        if not fileName:
+            return
         try:
             _, fileExtension = os.path.splitext(fileName)
             if fileExtension == "":
                 fileName += ".csv"
             statisticsLabels = [self.tr("Min"), "10% <", self.tr("Mean"),
                                 "10% >", self.tr("Max")]
-            dataFile = open(fileName, "w")
-            data = self.project.getSporeData()
-            statistics, measurementCount = self.project.getSporeStatistics()
-            if measurementCount > 0:
-                dataFile.write(self.tr("Index; Length; Width; Q\n"))
-                for idx in range(measurementCount):
-                    text = "{}; {:.1f}; {:.1f}; {:.1f}\n".format(
-                        idx + 1, data[idx, 0], data[idx, 1], data[idx, 2])
-                    dataFile.write(text)
-            if measurementCount > 2:
-                dataFile.write("\n")
-                for idx in range(5):
-                    text = "{}; {:.1f}; {:.1f}; {:.1f} \n".format(
-                        statisticsLabels[idx], statistics[idx, 0],
-                        statistics[idx, 1], statistics[idx, 2])
-                    dataFile.write(text)
-            data = self.project.getLengthData()
-            statistics, measurementCount = self.project.getLengthStatistics()
-            if measurementCount > 0:
-                dataFile.write("\n")
-                dataFile.write(self.tr("Index; Length\n"))
-                for idx in range(measurementCount):
-                    text = "{}; {:.1f}\n".format(idx + 1, data[idx, 0])
-                    dataFile.write(text)
-            if measurementCount > 2:
-                dataFile.write("\n")
-                for idx in range(5):
-                    text = "{}; {:.1f}\n".format(statisticsLabels[idx],
-                                                 statistics[idx, 0])
-                    dataFile.write(text)
-            dataFile.close()
+            with open(fileName, "w") as dataFile:
+                data = self.project.getSporeData()
+                statistics, measurementCount = (
+                    self.project.getSporeStatistics())
+                if measurementCount > 0:
+                    dataFile.write(self.tr("Index; Length; Width; Q\n"))
+                    for idx in range(measurementCount):
+                        text = "{}; {:.1f}; {:.1f}; {:.1f}\n".format(
+                            idx + 1, data[idx, 0], data[idx, 1],
+                            data[idx, 2])
+                        dataFile.write(text)
+                if measurementCount > 2:
+                    dataFile.write("\n")
+                    for idx in range(5):
+                        text = "{}; {:.1f}; {:.1f}; {:.1f} \n".format(
+                            statisticsLabels[idx], statistics[idx, 0],
+                            statistics[idx, 1], statistics[idx, 2])
+                        dataFile.write(text)
+                data = self.project.getLengthData()
+                statistics, measurementCount = (
+                    self.project.getLengthStatistics())
+                if measurementCount > 0:
+                    dataFile.write("\n")
+                    dataFile.write(self.tr("Index; Length\n"))
+                    for idx in range(measurementCount):
+                        text = "{}; {:.1f}\n".format(idx + 1, data[idx, 0])
+                        dataFile.write(text)
+                if measurementCount > 2:
+                    dataFile.write("\n")
+                    for idx in range(5):
+                        text = "{}; {:.1f}\n".format(statisticsLabels[idx],
+                                                     statistics[idx, 0])
+                        dataFile.write(text)
         except IOError:
             QMessageBox.critical(self, "MycoSurvey",
                                  self.tr("Error: Cannot export data."))
@@ -712,17 +761,6 @@ class MycoSurvey(QMainWindow):
         self.measurementPanel.lengthPage.removeMeasurement()
         self.measurementPanel.lengthPage.updateStatistics(statistics)
         self.updateActions()
-
-    def showStatisticsWindow(self):
-        backgroundColor = self.palette().color(QPalette.Background).name()
-        foregroundColor = self.palette().color(QPalette.Foreground).name()
-        pg.setConfigOption("background", backgroundColor)
-        pg.setConfigOption("foreground", foregroundColor)
-        x = np.arange(1000)
-        y = np.random.normal(size=(3, 1000))
-        plotWidget = pg.plot(title="Three plot curves")
-        for idx in range(3):
-            plotWidget.plot(x, y[idx], pen=(idx, 3))
 
     def copyFormula(self):
         """Copy the spore formula in the configured format to clipboard."""
@@ -807,15 +845,12 @@ class MycoSurvey(QMainWindow):
                 return
 
     def loadSettingsData(self):
-        settingsFile = open(SETTINGS_FILE_PATH)
-        self.settingsData = json.load(settingsFile)
-        settingsFile.close()
+        with open(SETTINGS_FILE_PATH) as settingsFile:
+            self.settingsData = json.load(settingsFile)
 
     def saveSettingsData(self):
         jsonString = json.dumps(self.settingsData, indent=4)
-        settingsFile = open(SETTINGS_FILE_PATH, "w")
-        settingsFile.write(jsonString)
-        settingsFile.close()
+        writeFileAtomic(SETTINGS_FILE_PATH, jsonString)
 
     def showManual(self):
         webbrowser.open_new(
