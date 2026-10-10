@@ -1,10 +1,15 @@
+"""Side panel for managing image scale calibrations."""
+
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QIntValidator
-from PyQt5.QtWidgets import (QWidget, QLabel, QLineEdit, QGroupBox, QGridLayout, QVBoxLayout, QPushButton, QTableWidget,
-                             QHeaderView, QTableWidgetItem)
+from PyQt5.QtWidgets import (QWidget, QLabel, QLineEdit, QGroupBox,
+                             QGridLayout, QVBoxLayout, QPushButton,
+                             QTableWidget, QHeaderView, QTableWidgetItem)
 
 
 class CalibrationPanel(QWidget):
+    """Panel listing stored calibrations and editing a new one."""
+
     def __init__(self, parent):
         super().__init__()
         self.parent = parent
@@ -13,10 +18,12 @@ class CalibrationPanel(QWidget):
         self.calibrationTable.setSelectionMode(QTableWidget.SingleSelection)
         self.calibrationTable.setSelectionBehavior(QTableWidget.SelectRows)
         self.calibrationTable.setColumnCount(2)
-        self.calibrationTable.setHorizontalHeaderLabels([self.tr("Name"), self.tr("Scale")])
+        self.calibrationTable.setHorizontalHeaderLabels(
+            [self.tr("Name"), self.tr("Scale")])
         self.calibrationTable.setColumnWidth(0, 200)
         self.calibrationTable.setColumnWidth(1, 100)
-        self.calibrationTable.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.calibrationTable.horizontalHeader().setSectionResizeMode(
+            0, QHeaderView.Stretch)
         self.calibrationTable.verticalHeader().setVisible(False)
         self.calibrationTable.itemClicked.connect(self.selectionChanged)
 
@@ -68,11 +75,13 @@ class CalibrationPanel(QWidget):
         self.setLayout(panelLayout)
 
     def updateTable(self):
+        """Fill the table with the calibrations of the main window."""
         rowCount = len(self.parent.calibrationData)
         self.calibrationTable.setRowCount(rowCount)
         for row in range(rowCount):
             strName = self.parent.calibrationData[row]["Name"]
-            strScale = "{:.3f}".format(self.parent.calibrationData[row]["Scale"])
+            strScale = "{:.3f}".format(
+                self.parent.calibrationData[row]["Scale"])
             nameItem = QTableWidgetItem()
             nameItem.setText(strName)
             nameItem.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
@@ -83,8 +92,9 @@ class CalibrationPanel(QWidget):
             self.calibrationTable.setItem(row, 1, scaleItem)
 
     def selectionChanged(self):
+        """Enable the delete button only while a row is selected."""
         selectedIndexes = self.calibrationTable.selectedIndexes()
-        if len(selectedIndexes) > 0:
+        if selectedIndexes:
             self.btDelete.setEnabled(True)
         else:
             self.btDelete.setEnabled(False)

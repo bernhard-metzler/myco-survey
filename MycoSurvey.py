@@ -1,36 +1,42 @@
 # MycoSurvey - A program for measuring microscopic features of fungi
 # Copyright (C) 2024 Bernhard Metzler
 #
-# This program is free software; you can redistribute it an d /or modify it under the terms of the GNU General Public
-# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
-# version.
+# This program is free software; you can redistribute it an d /or modify it
+# under the terms of the GNU General Public License as published by the Free
+# Software Foundation; either version 3 of the License, or (at your option)
+# any later version.
 #
-# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
-# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+# more details.
 #
-# You should have received a copy of the GNU General Public License along with this program; if not, see
-# <http://www.gnu.org/licenses/>.
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, see <http://www.gnu.org/licenses/>.
 
+"""MycoSurvey main window, measurement data model and program entry point."""
+
+import json
+import os
+import sys
+import time
+import webbrowser
+from pathlib import Path
+
+import numpy as np
 from PyQt5.QtCore import Qt, QSize, QTranslator
 from PyQt5.QtGui import QImage, QPixmap, QIcon, QPalette, QPainter
-from PyQt5.QtWidgets import QMessageBox, QMainWindow, QWidget, QMenu, QAction, QFileDialog, QHBoxLayout, \
-    QToolBar, QSplitter, QSplashScreen, QToolButton, QDialogButtonBox, QTabWidget
-from PyQt5.QtWidgets import QApplication
-#import qdarktheme
+from PyQt5.QtWidgets import (QMessageBox, QMainWindow, QWidget, QMenu,
+                             QAction, QFileDialog, QHBoxLayout, QToolBar,
+                             QSplitter, QSplashScreen, QToolButton,
+                             QDialogButtonBox, QTabWidget, QApplication)
+
 from ui.GraphicsView import GraphicsView
 from ui.MeasurementPanel import MeasurementPanel
 from ui.CalibrationPanel import CalibrationPanel
 from ui.NewProjectDialog import NewProjectDialog
 from ui.SettingsDialog import SettingsDialog
 from ui.AboutDialog import AboutDialog
-from pathlib import Path
-import webbrowser
-#import pyqtgraph as pg
-import numpy as np
-import sys
-import os
-import json
-import time
 
 VERSION = "1.1"
 SETTINGS_FILE_PATH = "MycoSurvey.cfg"
@@ -41,6 +47,8 @@ MEASUREMENT_TYPE_LENGTH: int = 2
 
 
 class Measurement:
+    """A single spore or length measurement on one of the project images."""
+
     def __init__(self):
         self.type = None
         self.length = None
@@ -50,36 +58,47 @@ class Measurement:
         self.scenePoints = None
         self.sceneItems = None
 
-    def setSporeMeasurement(self, length, width, imageIndex, scenePoints, sceneItems):
+    def setSporeMeasurement(self, length, width, imageIndex, scenePoints,
+                            sceneItems):
+        """Store a spore measurement; the longer axis becomes the length."""
         self.type = MEASUREMENT_TYPE_SPORE
         self.imageIndex = imageIndex
         if length > width:
             self.length = length
             self.width = width
-            self.scenePoints = [[scenePoints[0].x(), scenePoints[0].y()], [scenePoints[1].x(), scenePoints[1].y()],
-                                [scenePoints[2].x(), scenePoints[2].y()], [scenePoints[3].x(), scenePoints[3].y()]]
+            self.scenePoints = [[scenePoints[0].x(), scenePoints[0].y()],
+                                [scenePoints[1].x(), scenePoints[1].y()],
+                                [scenePoints[2].x(), scenePoints[2].y()],
+                                [scenePoints[3].x(), scenePoints[3].y()]]
         else:
             self.length = width
             self.width = length
-            self.scenePoints = [[scenePoints[2].x(), scenePoints[2].y()], [scenePoints[3].x(), scenePoints[3].y()],
-                                [scenePoints[0].x(), scenePoints[0].y()], [scenePoints[1].x(), scenePoints[1].y()]]
+            self.scenePoints = [[scenePoints[2].x(), scenePoints[2].y()],
+                                [scenePoints[3].x(), scenePoints[3].y()],
+                                [scenePoints[0].x(), scenePoints[0].y()],
+                                [scenePoints[1].x(), scenePoints[1].y()]]
         self.ratio = self.length / self.width
         self.sceneItems = sceneItems.copy()
 
-    def setLengthMeasurement(self, length, imageIndex, scenePoints, sceneItems):
+    def setLengthMeasurement(self, length, imageIndex, scenePoints,
+                             sceneItems):
+        """Store a length measurement."""
         self.type = MEASUREMENT_TYPE_LENGTH
         self.imageIndex = imageIndex
         self.length = length
-        self.scenePoints = [[scenePoints[0].x(), scenePoints[0].y()], [scenePoints[1].x(), scenePoints[1].y()]]
+        self.scenePoints = [[scenePoints[0].x(), scenePoints[0].y()],
+                            [scenePoints[1].x(), scenePoints[1].y()]]
         self.sceneItems = sceneItems.copy()
 
     def getValues(self):
+        """Return (length, width, ratio) for spores, else the length."""
         if self.type == MEASUREMENT_TYPE_SPORE:
             return self.length, self.width, self.ratio
         else:
             return self.length
 
     def getData(self):
+        """Return the measurement as a dict for the project file."""
         data = {}
         if self.type == MEASUREMENT_TYPE_SPORE:
             data["Type"] = "Spore"
@@ -98,6 +117,8 @@ class Measurement:
 
 
 class MeasurementProject:
+    """Images, calibration and measurements of one project."""
+
     def __init__(self, calibrationName, calibrationScale):
         self.imageFileNames = []
         self.calibrationName = calibrationName
@@ -108,19 +129,26 @@ class MeasurementProject:
     def addImage(self, imageFileName):
         self.imageFileNames.append(imageFileName)
 
-    def addSporeMeasurement(self, length, width, imageIndex, scenePoints, sceneItems):
+    def addSporeMeasurement(self, length, width, imageIndex, scenePoints,
+                            sceneItems):
+        """Add a spore measurement and return (length, width, ratio)."""
         sporeMeasurement = Measurement()
-        sporeMeasurement.setSporeMeasurement(length, width, imageIndex, scenePoints, sceneItems)
+        sporeMeasurement.setSporeMeasurement(length, width, imageIndex,
+                                             scenePoints, sceneItems)
         self.sporeMeasurements.append(sporeMeasurement)
         return sporeMeasurement.getValues()
 
-    def addLengthMeasurement(self, length, imageIndex, scenePoints, sceneItems):
+    def addLengthMeasurement(self, length, imageIndex, scenePoints,
+                             sceneItems):
+        """Add a length measurement and return its length."""
         lengthMeasurement = Measurement()
-        lengthMeasurement.setLengthMeasurement(length, imageIndex, scenePoints, sceneItems)
+        lengthMeasurement.setLengthMeasurement(length, imageIndex,
+                                               scenePoints, sceneItems)
         self.lengthMeasurements.append(lengthMeasurement)
         return lengthMeasurement.getValues()
 
     def getSporeData(self):
+        """Return an (n, 3) array with length, width and ratio."""
         sporeCount = len(self.sporeMeasurements)
         sporeData = np.zeros((sporeCount, 3))
         for index, measurement in enumerate(self.sporeMeasurements):
@@ -130,6 +158,7 @@ class MeasurementProject:
         return sporeData
 
     def getLengthData(self):
+        """Return an (n, 1) array with the lengths."""
         lengthCount = len(self.lengthMeasurements)
         lengthData = np.zeros((lengthCount, 1))
         for index, measurement in enumerate(self.lengthMeasurements):
@@ -137,6 +166,12 @@ class MeasurementProject:
         return lengthData
 
     def getSporeStatistics(self):
+        """Return the spore statistics and the number of measurements.
+
+        The statistics array has the rows min, 10th percentile, mean,
+        90th percentile and max, and one column each for length, width
+        and ratio. With fewer than three measurements it contains NaN.
+        """
         measurementCount = len(self.sporeMeasurements)
         if measurementCount < 3:
             statistics = np.nan * np.ones((5, 3))
@@ -151,6 +186,10 @@ class MeasurementProject:
         return statistics, measurementCount
 
     def getLengthStatistics(self):
+        """Return the length statistics and the number of measurements.
+
+        Same layout as getSporeStatistics(), with a single column.
+        """
         measurementCount = len(self.lengthMeasurements)
         if measurementCount < 3:
             statistics = np.nan * np.ones((5, 1))
@@ -165,18 +204,28 @@ class MeasurementProject:
         return statistics, measurementCount
 
     def hasSporeMeasurements(self):
-        return len(self.sporeMeasurements) > 0
+        return bool(self.sporeMeasurements)
 
     def hasLengthMeasurements(self):
-        return len(self.lengthMeasurements) > 0
+        return bool(self.lengthMeasurements)
 
     def deleteSporeMeasurement(self):
+        """Delete the last spore measurement.
+
+        Returns its image index and scene items so they can be removed
+        from the view.
+        """
         imageIndex = self.sporeMeasurements[-1].imageIndex
         sceneItems = self.sporeMeasurements[-1].sceneItems
         del self.sporeMeasurements[-1]
         return imageIndex, sceneItems
 
     def deleteLengthMeasurement(self):
+        """Delete the last length measurement.
+
+        Returns its image index and scene items so they can be removed
+        from the view.
+        """
         imageIndex = self.lengthMeasurements[-1].imageIndex
         sceneItems = self.lengthMeasurements[-1].sceneItems
         del self.lengthMeasurements[-1]
@@ -184,6 +233,8 @@ class MeasurementProject:
 
 
 class MycoSurvey(QMainWindow):
+    """Main window with measurement/calibration panel and image tabs."""
+
     def __init__(self):
         super().__init__()
 
@@ -234,7 +285,7 @@ class MycoSurvey(QMainWindow):
         self.mainView.addWidget(self.graphicsTab)
         self.mainView.setSizes([100, 100, 300])
         mainLayout.addWidget(self.mainView)
-        mainWidget.setLayout(mainLayout)     
+        mainWidget.setLayout(mainLayout)
 
         self.createActions()
         self.createMenus()
@@ -243,20 +294,26 @@ class MycoSurvey(QMainWindow):
         self.setWindowTitle("MycoSurvey")
         self.resize(1000, 600)
 
-        self.calibrationPanel.edName.textChanged.connect(self.updateCalibrationComputation)
-        self.calibrationPanel.edObjectDistance.textChanged.connect(self.updateCalibrationObjectDistance)
+        self.calibrationPanel.edName.textChanged.connect(
+            self.updateCalibrationComputation)
+        self.calibrationPanel.edObjectDistance.textChanged.connect(
+            self.updateCalibrationObjectDistance)
         self.calibrationPanel.btSave.pressed.connect(self.saveCalibration)
         self.calibrationPanel.btCancel.pressed.connect(self.cancelCalibration)
         self.calibrationPanel.btAdd.pressed.connect(self.addCalibration)
         self.calibrationPanel.btDelete.pressed.connect(self.deleteCalibration)
-        self.measurementPanel.sporePage.btCopyFormula.pressed.connect(self.copyFormula)
-        self.measurementPanel.currentChanged.connect(self.changeMeasurementMode)
+        self.measurementPanel.sporePage.btCopyFormula.pressed.connect(
+            self.copyFormula)
+        self.measurementPanel.currentChanged.connect(
+            self.changeMeasurementMode)
 
         try:
             self.loadSettingsData()
         except IOError:
-            self.settingsData = {"Version": VERSION, "ProjectsDirectory": "", "LineColor": "#241f31", "LineSize": 3,
-                                 "FontColor": "#000000", "FontSize": 12, "SporeFormula": "Normal"}
+            self.settingsData = {"Version": VERSION, "ProjectsDirectory": "",
+                                 "LineColor": "#241f31", "LineSize": 3,
+                                 "FontColor": "#000000", "FontSize": 12,
+                                 "SporeFormula": "Normal"}
             self.saveSettingsData()
 
         try:
@@ -290,6 +347,7 @@ class MycoSurvey(QMainWindow):
         self.viewToolbar.show()
 
     def changeMeasurementMode(self):
+        """Switch the mode to match the selected measurement tab."""
         index = self.measurementPanel.currentIndex()
         if index == 0:
             self.setSporeMeasurementMode()
@@ -297,6 +355,7 @@ class MycoSurvey(QMainWindow):
             self.setLengthMeasurementMode()
 
     def updateCalibrationImageDistance(self, imageDistance):
+        """Take over the pixel distance measured in the calibration image."""
         strImageDistance = "{:.0f}".format(imageDistance)
         self.calibrationPanel.edImageDistance.setText(strImageDistance)
         self.updateCalibrationComputation()
@@ -307,9 +366,10 @@ class MycoSurvey(QMainWindow):
         self.updateCalibrationComputation()
 
     def updateCalibrationComputation(self):
+        """Recompute the scale and enable saving if the input is valid."""
         imageDistance = int(self.calibrationPanel.edImageDistance.text())
         objectDistance = int(self.calibrationPanel.edObjectDistance.text())
-        if (imageDistance == 0) | (objectDistance == 0):
+        if imageDistance == 0 or objectDistance == 0:
             self.calibrationPanel.edScale.setText("")
             self.calibrationPanel.btSave.setEnabled(False)
         else:
@@ -321,33 +381,39 @@ class MycoSurvey(QMainWindow):
             self.calibrationPanel.btSave.setEnabled(False)
 
     def addCalibration(self):
+        """Ask for a calibration image and show it for measuring."""
         self.calibrationPanel.calibrationWidget.setVisible(True)
         self.calibrationPanel.btAdd.setVisible(False)
         self.calibrationPanel.btDelete.setVisible(False)
         self.calibrationPanel.btSave.setVisible(True)
         self.calibrationPanel.btCancel.setVisible(True)
         options = QFileDialog.Options()
-        imageFileName, _ = QFileDialog.getOpenFileName(self, self.tr("Select Image"), '',
-                                                       self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"),
-                                                       options=options)
+        imageFileName, _ = QFileDialog.getOpenFileName(
+            self, self.tr("Select Image"), "",
+            self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"),
+            options=options)
         if imageFileName:
             try:
                 image = QImage(imageFileName)
                 graphicsView = GraphicsView(self)
                 graphicsView.setPixmap(QPixmap.fromImage(image))
                 self.graphicsViews.append(graphicsView)
-                tabTitle, _ = os.path.splitext(os.path.basename(imageFileName))
+                tabTitle, _ = os.path.splitext(
+                    os.path.basename(imageFileName))
                 self.graphicsTab.addTab(graphicsView, tabTitle)
                 self.calibrationMeasurementAct.setEnabled(True)
                 self.updateZoomActions()
             except IOError:
-                QMessageBox.information(self, "MycoSurvey", self.tr("Error: Cannot open file: %s") % imageFileName)
+                QMessageBox.information(
+                    self, "MycoSurvey",
+                    self.tr("Error: Cannot open file: %s") % imageFileName)
                 return
         else:
             self.cancelCalibration()
 
     def deleteCalibration(self):
-        selectedIndexes = self.calibrationPanel.calibrationTable.selectedIndexes()
+        selectedIndexes = (
+            self.calibrationPanel.calibrationTable.selectedIndexes())
         index = selectedIndexes[0].row()
         del self.calibrationData[index]
         self.saveCalibrationData()
@@ -371,11 +437,12 @@ class MycoSurvey(QMainWindow):
 
     def saveCalibrationData(self):
         jsonString = json.dumps(self.calibrationData, indent=4)
-        calibrationFile = open(CALIBRATIONS_FILE_PATH, 'w')
+        calibrationFile = open(CALIBRATIONS_FILE_PATH, "w")
         calibrationFile.write(jsonString)
         calibrationFile.close()
 
     def cancelCalibration(self):
+        """Leave the calibration editing and discard the image."""
         self.calibrationPanel.calibrationWidget.setVisible(False)
         self.calibrationPanel.btAdd.setVisible(True)
         self.calibrationPanel.btDelete.setVisible(True)
@@ -388,6 +455,7 @@ class MycoSurvey(QMainWindow):
         self.updateZoomActions()
 
     def setOpenProjectMode(self, mode):
+        """Enable the actions for an open (True) or no (False) project."""
         self.newProjectAct.setEnabled(not mode)
         self.openProjectAct.setEnabled(not mode)
         self.saveProjectAct.setEnabled(mode)
@@ -396,39 +464,53 @@ class MycoSurvey(QMainWindow):
         self.calibrationAct.setEnabled(not mode)
 
     def newProject(self):
+        """Create a project from the images selected in a dialog."""
         self.setSporeMeasurementMode()
         if not self.calibrationData:
-            QMessageBox.information(self, "MycoSurvey",
-                                    self.tr("No calibration data found!\n"
-                                            "Please perform a calibration before creating a new project."))
+            QMessageBox.information(
+                self, "MycoSurvey",
+                self.tr("No calibration data found!\n"
+                        "Please perform a calibration before creating "
+                        "a new project."))
             return
         dlg = NewProjectDialog(self, self.settingsData["ProjectsDirectory"])
         dlg.btOkCancel.button(QDialogButtonBox.Ok).setText(self.tr("Ok"))
-        dlg.btOkCancel.button(QDialogButtonBox.Cancel).setText(self.tr("Cancel"))
+        dlg.btOkCancel.button(QDialogButtonBox.Cancel).setText(
+            self.tr("Cancel"))
         if dlg.exec():
             calibrationName = dlg.cbCalibration.currentText()
             calibrationScale = dlg.cbCalibration.currentData()["Scale"]
-            calibrationImageWidth = dlg.cbCalibration.currentData()["ImageWidth"]
-            calibrationImageHeight = dlg.cbCalibration.currentData()["ImageHeight"]
-            self.project = MeasurementProject(calibrationName, calibrationScale)
+            calibrationImageWidth = (
+                dlg.cbCalibration.currentData()["ImageWidth"])
+            calibrationImageHeight = (
+                dlg.cbCalibration.currentData()["ImageHeight"])
+            self.project = MeasurementProject(calibrationName,
+                                              calibrationScale)
             fileCount = dlg.lwImageFiles.count()
             for fileIndex in range(fileCount):
                 imageFileName = dlg.lwImageFiles.item(fileIndex).toolTip()
                 self.project.addImage(imageFileName)
                 try:
                     image = QImage(imageFileName)
-                    if (image.width() != calibrationImageWidth) | (image.height() != calibrationImageHeight):
-                        QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Mismatch of image dimensions with "
-                                                                         "dimensions of  calibration image."))
+                    if (image.width() != calibrationImageWidth
+                            or image.height() != calibrationImageHeight):
+                        QMessageBox.critical(
+                            self, "MycoSurvey",
+                            self.tr("Error: Mismatch of image dimensions "
+                                    "with dimensions of  calibration image."))
                         return
                 except IOError:
-                    QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Cannot open file: %s") % imageFileName)
+                    QMessageBox.critical(
+                        self, "MycoSurvey",
+                        self.tr("Error: Cannot open file: %s")
+                        % imageFileName)
                     return
                 graphicsView = GraphicsView(self)
                 graphicsView.setPixmap(QPixmap.fromImage(image))
                 graphicsView.addScaleBar()
                 self.graphicsViews.append(graphicsView)
-                tabTitle, _ = os.path.splitext(os.path.basename(imageFileName))
+                tabTitle, _ = os.path.splitext(
+                    os.path.basename(imageFileName))
                 self.graphicsTab.addTab(graphicsView, tabTitle)
             self.updateActions()
             self.setOpenProjectMode(True)
@@ -445,10 +527,13 @@ class MycoSurvey(QMainWindow):
         self.setOpenProjectMode(False)
 
     def openProject(self):
+        """Load a project file and redraw its measurements."""
         self.setSporeMeasurementMode()
         options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getOpenFileName(self, self.tr("Open Project"), self.settingsData["ProjectsDirectory"],
-                                                  self.tr("MycoSurvey Project (*.mpj)"), options=options)
+        fileName, _ = QFileDialog.getOpenFileName(
+            self, self.tr("Open Project"),
+            self.settingsData["ProjectsDirectory"],
+            self.tr("MycoSurvey Project (*.mpj)"), options=options)
         if not fileName:
             return
         projectFile = open(fileName)
@@ -465,7 +550,9 @@ class MycoSurvey(QMainWindow):
             try:
                 image = QImage(imageFileName)
             except IOError:
-                QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Cannot open file: %s") % imageFileName)
+                QMessageBox.critical(
+                    self, "MycoSurvey",
+                    self.tr("Error: Cannot open file: %s") % imageFileName)
                 return
             graphicsView = GraphicsView(self)
             graphicsView.setPixmap(QPixmap.fromImage(image))
@@ -477,16 +564,21 @@ class MycoSurvey(QMainWindow):
             imageIndex = measurement["ImageIndex"]
             scenePoints = measurement["ScenePoints"]
             if measurement["Type"] == "Spore":
-                self.graphicsViews[imageIndex].importSporeMeasurement(scenePoints)
+                self.graphicsViews[imageIndex].importSporeMeasurement(
+                    scenePoints)
             elif measurement["Type"] == "Length":
-                self.graphicsViews[imageIndex].importLengthMeasurement(scenePoints)
+                self.graphicsViews[imageIndex].importLengthMeasurement(
+                    scenePoints)
         self.updateActions()
         self.setOpenProjectMode(True)
 
     def saveProject(self):
+        """Save the project as JSON file (extension .mpj)."""
         options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getSaveFileName(self, self.tr("Save Project"), self.settingsData["ProjectsDirectory"],
-                                                  self.tr("MycoSurvey Project (*.mpj)"), options=options)
+        fileName, _ = QFileDialog.getSaveFileName(
+            self, self.tr("Save Project"),
+            self.settingsData["ProjectsDirectory"],
+            self.tr("MycoSurvey Project (*.mpj)"), options=options)
         try:
             _, fileExtension = os.path.splitext(fileName)
             if fileExtension == "":
@@ -500,18 +592,21 @@ class MycoSurvey(QMainWindow):
             for measurement in self.project.lengthMeasurements:
                 projectData["Measurements"].append(measurement.getData())
             jsonString = json.dumps(projectData, indent=4)
-            projectFile = open(fileName, 'w')
+            projectFile = open(fileName, "w")
             projectFile.write(jsonString)
             projectFile.close()
         except IOError:
-            QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Cannot save project."))
+            QMessageBox.critical(self, "MycoSurvey",
+                                 self.tr("Error: Cannot save project."))
             return
 
     def exportImage(self):
+        """Export the current image with its measurements as JPEG."""
         options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getSaveFileName(self, self.tr("Export Image"),
-                                                  self.settingsData["ProjectsDirectory"],
-                                                  self.tr("Images (*.jpeg *.jpg *.JPEG *.JPG)"), options=options)
+        fileName, _ = QFileDialog.getSaveFileName(
+            self, self.tr("Export Image"),
+            self.settingsData["ProjectsDirectory"],
+            self.tr("Images (*.jpeg *.jpg *.JPEG *.JPG)"), options=options)
         try:
             _, fileExtension = os.path.splitext(fileName)
             if fileExtension == "":
@@ -520,7 +615,8 @@ class MycoSurvey(QMainWindow):
             scene = self.graphicsViews[imageIndex].scene
             scene.clearSelection()
             scene.setSceneRect(scene.itemsBoundingRect())
-            image = QImage(scene.sceneRect().size().toSize(), QImage.Format_RGB16)
+            image = QImage(scene.sceneRect().size().toSize(),
+                           QImage.Format_RGB16)
             image.fill(Qt.transparent)
             painter = QPainter(image)
             painter.setRenderHint(QPainter.Antialiasing)
@@ -528,20 +624,24 @@ class MycoSurvey(QMainWindow):
             painter.end()
             image.save(fileName, format="jpg", quality=90)
         except IOError:
-            QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Cannot export image."))
+            QMessageBox.critical(self, "MycoSurvey",
+                                 self.tr("Error: Cannot export image."))
             return
 
     def exportData(self):
+        """Export all measurements and statistics as CSV file."""
         options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getSaveFileName(self, self.tr("Export Data"),
-                                                  self.settingsData["ProjectsDirectory"],
-                                                  self.tr("Text File (*.csv)"), options=options)
+        fileName, _ = QFileDialog.getSaveFileName(
+            self, self.tr("Export Data"),
+            self.settingsData["ProjectsDirectory"],
+            self.tr("Text File (*.csv)"), options=options)
         try:
             _, fileExtension = os.path.splitext(fileName)
             if fileExtension == "":
                 fileName += ".csv"
-            statisticsLabels = [self.tr("Min"), "10% <", self.tr("Mean"), "10% >", self.tr("Max")]
-            dataFile = open(fileName, 'w')
+            statisticsLabels = [self.tr("Min"), "10% <", self.tr("Mean"),
+                                "10% >", self.tr("Max")]
+            dataFile = open(fileName, "w")
             data = self.project.getSporeData()
             statistics, measurementCount = self.project.getSporeStatistics()
             if measurementCount > 0:
@@ -554,7 +654,8 @@ class MycoSurvey(QMainWindow):
                 dataFile.write("\n")
                 for idx in range(5):
                     text = "{}; {:.1f}; {:.1f}; {:.1f} \n".format(
-                        statisticsLabels[idx], statistics[idx, 0], statistics[idx, 1], statistics[idx, 2])
+                        statisticsLabels[idx], statistics[idx, 0],
+                        statistics[idx, 1], statistics[idx, 2])
                     dataFile.write(text)
             data = self.project.getLengthData()
             statistics, measurementCount = self.project.getLengthStatistics()
@@ -567,28 +668,35 @@ class MycoSurvey(QMainWindow):
             if measurementCount > 2:
                 dataFile.write("\n")
                 for idx in range(5):
-                    text = "{}; {:.1f}\n".format(statisticsLabels[idx], statistics[idx, 0])
+                    text = "{}; {:.1f}\n".format(statisticsLabels[idx],
+                                                 statistics[idx, 0])
                     dataFile.write(text)
             dataFile.close()
         except IOError:
-            QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Cannot export data."))
+            QMessageBox.critical(self, "MycoSurvey",
+                                 self.tr("Error: Cannot export data."))
             return
 
     def addSporeMeasurement(self, length, width, scenePoints, sceneItems):
+        """Add a finished spore measurement of the current image."""
         imageIndex = self.graphicsTab.currentIndex()
-        length, width, ratio = self.project.addSporeMeasurement(length, width, imageIndex, scenePoints, sceneItems)
+        length, width, ratio = self.project.addSporeMeasurement(
+            length, width, imageIndex, scenePoints, sceneItems)
         statistics, _ = self.project.getSporeStatistics()
         self.measurementPanel.sporePage.addMeasurement(length, width, ratio)
         self.measurementPanel.sporePage.updateStatistics(statistics)
 
     def addLengthMeasurement(self, length, scenePoints, sceneItems):
+        """Add a finished length measurement of the current image."""
         imageIndex = self.graphicsTab.currentIndex()
-        length = self.project.addLengthMeasurement(length, imageIndex, scenePoints, sceneItems)
+        length = self.project.addLengthMeasurement(
+            length, imageIndex, scenePoints, sceneItems)
         statistics, _ = self.project.getLengthStatistics()
         self.measurementPanel.lengthPage.addMeasurement(length)
         self.measurementPanel.lengthPage.updateStatistics(statistics)
 
     def deleteSporeMeasurement(self):
+        """Delete the last spore measurement."""
         imageIndex, sceneItems = self.project.deleteSporeMeasurement()
         self.graphicsViews[imageIndex].deleteMeasurement(sceneItems)
         statistics, _ = self.project.getSporeStatistics()
@@ -597,6 +705,7 @@ class MycoSurvey(QMainWindow):
         self.updateActions()
 
     def deleteLengthMeasurement(self):
+        """Delete the last length measurement."""
         imageIndex, sceneItems = self.project.deleteLengthMeasurement()
         self.graphicsViews[imageIndex].deleteMeasurement(sceneItems)
         statistics, _ = self.project.getLengthStatistics()
@@ -607,8 +716,8 @@ class MycoSurvey(QMainWindow):
     def showStatisticsWindow(self):
         backgroundColor = self.palette().color(QPalette.Background).name()
         foregroundColor = self.palette().color(QPalette.Foreground).name()
-        pg.setConfigOption('background', backgroundColor)
-        pg.setConfigOption('foreground', foregroundColor)
+        pg.setConfigOption("background", backgroundColor)
+        pg.setConfigOption("foreground", foregroundColor)
         x = np.arange(1000)
         y = np.random.normal(size=(3, 1000))
         plotWidget = pg.plot(title="Three plot curves")
@@ -616,62 +725,85 @@ class MycoSurvey(QMainWindow):
             plotWidget.plot(x, y[idx], pen=(idx, 3))
 
     def copyFormula(self):
+        """Copy the spore formula in the configured format to clipboard."""
         statistics, measurementCount = self.project.getSporeStatistics()
         strFormula = ""
         if self.settingsData["SporeFormula"] == "Simple":
             strFormula = "{:.1f} x {:.1f}  Q = {:.1f}  N = {:d}".format(
-                statistics[2, 0], statistics[2, 1], statistics[2, 2], measurementCount)
+                statistics[2, 0], statistics[2, 1], statistics[2, 2],
+                measurementCount)
         elif self.settingsData["SporeFormula"] == "Normal":
-            strFormula = "[{:.1f}-{:.1f}] x [{:.1f}-{:.1f}]  Q = [{:.1f}-{:.1f}]  N = {:d}".format(
-                statistics[1, 0], statistics[3, 0], statistics[1, 1], statistics[3, 1],
-                statistics[1, 2], statistics[3, 2], measurementCount)
+            strFormula = ("[{:.1f}-{:.1f}] x [{:.1f}-{:.1f}]  "
+                          "Q = [{:.1f}-{:.1f}]  N = {:d}").format(
+                statistics[1, 0], statistics[3, 0],
+                statistics[1, 1], statistics[3, 1],
+                statistics[1, 2], statistics[3, 2],
+                measurementCount)
         elif self.settingsData["SporeFormula"] == "Extended":
-            strFormula = ("[({:.1f}) {:.1f}-{:.1f}-{:.1f} ({:.1f})] x [({:.1f}) {:.1f}-{:.1f}-{:.1f} ({:.1f})]  "
-                          "Q = [({:.1f}) {:.1f}-{:.1f}-{:.1f} ({:.1f})]  N = {:d}").format(
-                statistics[0, 0], statistics[1, 0], statistics[2, 0], statistics[3, 0], statistics[4, 0],
-                statistics[0, 1], statistics[1, 1], statistics[2, 1], statistics[3, 1], statistics[4, 1],
-                statistics[0, 2], statistics[1, 2], statistics[2, 2], statistics[3, 2], statistics[4, 2],
+            strFormula = ("[({:.1f}) {:.1f}-{:.1f}-{:.1f} ({:.1f})] x "
+                          "[({:.1f}) {:.1f}-{:.1f}-{:.1f} ({:.1f})]  "
+                          "Q = [({:.1f}) {:.1f}-{:.1f}-{:.1f} ({:.1f})]  "
+                          "N = {:d}").format(
+                statistics[0, 0], statistics[1, 0], statistics[2, 0],
+                statistics[3, 0], statistics[4, 0],
+                statistics[0, 1], statistics[1, 1], statistics[2, 1],
+                statistics[3, 1], statistics[4, 1],
+                statistics[0, 2], statistics[1, 2], statistics[2, 2],
+                statistics[3, 2], statistics[4, 2],
                 measurementCount)
         clipboard = QApplication.clipboard()
         clipboard.clear(mode=clipboard.Clipboard)
         clipboard.setText(strFormula, mode=clipboard.Clipboard)
 
     def toggleMeasurements(self):
+        """Show or hide all measurements according to the view button."""
         hide = self.btHideMeasurements.isChecked()
         for graphicsView in self.graphicsViews:
             graphicsView.hideMeasurements(hide)
         self.addLengthMeasurementAct.setEnabled(not hide)
         self.addSporeMeasurementAct.setEnabled(not hide)
-        self.deleteLengthMeasurementAct.setEnabled((not hide) & self.project.hasLengthMeasurements())
-        self.deleteSporeMeasurementAct.setEnabled((not hide) & self.project.hasSporeMeasurements())
+        self.deleteLengthMeasurementAct.setEnabled(
+            not hide and self.project.hasLengthMeasurements())
+        self.deleteSporeMeasurementAct.setEnabled(
+            not hide and self.project.hasSporeMeasurements())
 
     def toggleScaleBar(self):
         for graphicsView in self.graphicsViews:
             graphicsView.hideScaleBar(self.btHideScaleBar.isChecked())
 
     def settings(self):
+        """Show the settings dialog and apply and save the changes."""
         dlg = SettingsDialog()
-        dlg.btSaveCancel.button(QDialogButtonBox.Save).setText(self.tr("Save"))
-        dlg.btSaveCancel.button(QDialogButtonBox.Cancel).setText(self.tr("Cancel"))
+        dlg.btSaveCancel.button(QDialogButtonBox.Save).setText(
+            self.tr("Save"))
+        dlg.btSaveCancel.button(QDialogButtonBox.Cancel).setText(
+            self.tr("Cancel"))
         dlg.edProjectsDirectory.setText(self.settingsData["ProjectsDirectory"])
-        dlg.btLineColor.setStyleSheet("background-color: " + self.settingsData["LineColor"])
+        dlg.btLineColor.setStyleSheet(
+            "background-color: " + self.settingsData["LineColor"])
         dlg.sbLineSize.setValue(self.settingsData["LineSize"])
-        dlg.btFontColor.setStyleSheet("background-color: " + self.settingsData["FontColor"])
+        dlg.btFontColor.setStyleSheet(
+            "background-color: " + self.settingsData["FontColor"])
         dlg.sbFontSize.setValue(self.settingsData["FontSize"])
         dlg.cbSporeFormula.setCurrentText(self.settingsData["SporeFormula"])
         if dlg.exec():
             try:
-                self.settingsData["ProjectsDirectory"] = dlg.edProjectsDirectory.text()
-                self.settingsData["LineColor"] = dlg.btLineColor.palette().button().color().name()
+                self.settingsData["ProjectsDirectory"] = (
+                    dlg.edProjectsDirectory.text())
+                self.settingsData["LineColor"] = (
+                    dlg.btLineColor.palette().button().color().name())
                 self.settingsData["LineSize"] = dlg.sbLineSize.value()
-                self.settingsData["FontColor"] = dlg.btFontColor.palette().button().color().name()
+                self.settingsData["FontColor"] = (
+                    dlg.btFontColor.palette().button().color().name())
                 self.settingsData["FontSize"] = dlg.sbFontSize.value()
-                self.settingsData["SporeFormula"] = dlg.cbSporeFormula.currentData()
+                self.settingsData["SporeFormula"] = (
+                    dlg.cbSporeFormula.currentData())
                 self.saveSettingsData()
                 for graphicsView in self.graphicsViews:
                     graphicsView.applyNewSettings()
             except IOError:
-                QMessageBox.critical(self, "MycoSurvey", self.tr("Error: Cannot save settings."))
+                QMessageBox.critical(self, "MycoSurvey",
+                                     self.tr("Error: Cannot save settings."))
                 return
 
     def loadSettingsData(self):
@@ -681,12 +813,13 @@ class MycoSurvey(QMainWindow):
 
     def saveSettingsData(self):
         jsonString = json.dumps(self.settingsData, indent=4)
-        settingsFile = open(SETTINGS_FILE_PATH, 'w')
+        settingsFile = open(SETTINGS_FILE_PATH, "w")
         settingsFile.write(jsonString)
         settingsFile.close()
 
     def showManual(self):
-        webbrowser.open_new("file:///" + os.getcwd() + "/help/Anleitung-DE-V1.1.pdf")
+        webbrowser.open_new(
+            "file:///" + os.getcwd() + "/help/Anleitung-DE-V1.1.pdf")
 
     def showAbout(self):
         dlg = AboutDialog()
@@ -762,7 +895,8 @@ class MycoSurvey(QMainWindow):
         self.aboutAct.setParent(self)
         self.aboutAct.triggered.connect(self.showAbout)
 
-        self.addLengthMeasurementAct.setIcon(QIcon("icons/MeasureLength.png"))
+        self.addLengthMeasurementAct.setIcon(
+            QIcon("icons/MeasureLength.png"))
         self.addLengthMeasurementAct.setParent(self)
         self.addLengthMeasurementAct.setEnabled(False)
         self.addLengthMeasurementAct.triggered.connect(self.lengthMeasurement)
@@ -772,20 +906,26 @@ class MycoSurvey(QMainWindow):
         self.addSporeMeasurementAct.setEnabled(False)
         self.addSporeMeasurementAct.triggered.connect(self.sporeMeasurement)
 
-        self.deleteLengthMeasurementAct.setIcon(QIcon("icons/DeleteLength.png"))
+        self.deleteLengthMeasurementAct.setIcon(
+            QIcon("icons/DeleteLength.png"))
         self.deleteLengthMeasurementAct.setParent(self)
         self.deleteLengthMeasurementAct.setEnabled(False)
-        self.deleteLengthMeasurementAct.triggered.connect(self.deleteLengthMeasurement)
+        self.deleteLengthMeasurementAct.triggered.connect(
+            self.deleteLengthMeasurement)
 
-        self.deleteSporeMeasurementAct.setIcon(QIcon("icons/DeleteSpore.png"))
+        self.deleteSporeMeasurementAct.setIcon(
+            QIcon("icons/DeleteSpore.png"))
         self.deleteSporeMeasurementAct.setParent(self)
         self.deleteSporeMeasurementAct.setEnabled(False)
-        self.deleteSporeMeasurementAct.triggered.connect(self.deleteSporeMeasurement)
+        self.deleteSporeMeasurementAct.triggered.connect(
+            self.deleteSporeMeasurement)
 
-        self.calibrationMeasurementAct.setIcon(QIcon("icons/MeasureScale.png"))
+        self.calibrationMeasurementAct.setIcon(
+            QIcon("icons/MeasureScale.png"))
         self.calibrationMeasurementAct.setParent(self)
         self.calibrationMeasurementAct.setEnabled(False)
-        self.calibrationMeasurementAct.triggered.connect(self.calibrationMeasurement)
+        self.calibrationMeasurementAct.triggered.connect(
+            self.calibrationMeasurement)
 
         self.zoomInAct.setIcon(QIcon("icons/ZoomIn.png"))
         self.zoomInAct.setParent(self)
@@ -810,7 +950,8 @@ class MycoSurvey(QMainWindow):
 
         self.lengthMeasurementToolbar.setIconSize(QSize(48, 48))
         self.lengthMeasurementToolbar.addAction(self.addLengthMeasurementAct)
-        self.lengthMeasurementToolbar.addAction(self.deleteLengthMeasurementAct)
+        self.lengthMeasurementToolbar.addAction(
+            self.deleteLengthMeasurementAct)
         self.addToolBar(Qt.RightToolBarArea, self.lengthMeasurementToolbar)
 
         self.calibrationToolbar.setIconSize(QSize(48, 48))
@@ -866,11 +1007,14 @@ class MycoSurvey(QMainWindow):
         self.menuBar().addMenu(self.helpMenu)
 
     def updateActions(self):
+        """Enable the measurement and view actions as appropriate."""
         if self.project:
             self.addLengthMeasurementAct.setEnabled(True)
             self.addSporeMeasurementAct.setEnabled(True)
-            self.deleteLengthMeasurementAct.setEnabled(self.project.hasLengthMeasurements())
-            self.deleteSporeMeasurementAct.setEnabled(self.project.hasSporeMeasurements())
+            self.deleteLengthMeasurementAct.setEnabled(
+                self.project.hasLengthMeasurements())
+            self.deleteSporeMeasurementAct.setEnabled(
+                self.project.hasSporeMeasurements())
             self.btHideMeasurements.setEnabled(True)
             self.btHideScaleBar.setEnabled(True)
         else:
@@ -885,13 +1029,13 @@ class MycoSurvey(QMainWindow):
         self.updateZoomActions()
 
     def updateZoomActions(self):
-        mode = len(self.graphicsViews) > 0
+        mode = bool(self.graphicsViews)
         self.zoomInAct.setEnabled(mode)
         self.zoomOutAct.setEnabled(mode)
         self.zoomFitAct.setEnabled(mode)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     translator = QTranslator()
     translator.load("lang/lang_de")
     app = QApplication(sys.argv)
@@ -903,7 +1047,7 @@ if __name__ == '__main__':
     if pixmap is not None:
         splash = QSplashScreen(pixmap, Qt.WindowStaysOnTopHint)
         splash.show()
-        for i in range(0, 10):
+        for _ in range(10):
             time.sleep(0.1)
             app.processEvents()
         splash.close()

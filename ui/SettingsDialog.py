@@ -1,21 +1,29 @@
 # MycoSurvey - A program for measuring microscopic features of fungi
 # Copyright (C) 2024 Bernhard Metzler
 #
-# This program is free software; you can redistribute it an d /or modify it under the terms of the GNU General Public
-# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
-# version.
+# This program is free software; you can redistribute it an d /or modify it
+# under the terms of the GNU General Public License as published by the Free
+# Software Foundation; either version 3 of the License, or (at your option)
+# any later version.
 #
-# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
-# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+# more details.
 #
-# You should have received a copy of the GNU General Public License along with this program; if not, see
-# <http://www.gnu.org/licenses/>.
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QDialog, QGridLayout, QLabel, QLineEdit, QFileDialog, QPushButton, QDialogButtonBox, \
-    QColorDialog, QSpinBox, QComboBox
+"""Dialog for editing the application settings."""
+
+from PyQt5.QtWidgets import (QDialog, QGridLayout, QLabel, QLineEdit,
+                             QFileDialog, QPushButton, QDialogButtonBox,
+                             QColorDialog, QSpinBox, QComboBox)
 
 
 class SettingsDialog(QDialog):
+    """Dialog for projects directory, line/font style and spore formula."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
 
@@ -36,7 +44,8 @@ class SettingsDialog(QDialog):
         self.cbSporeFormula.addItem(self.tr("Normal"), userData="Normal")
         self.cbSporeFormula.addItem(self.tr("Extended"), userData="Extended")
         self.btSaveCancel = QDialogButtonBox()
-        self.btSaveCancel.setStandardButtons(QDialogButtonBox.Cancel | QDialogButtonBox.Save)
+        self.btSaveCancel.setStandardButtons(
+            QDialogButtonBox.Cancel | QDialogButtonBox.Save)
 
         layout = QGridLayout(self)
         layout.addWidget(QLabel(self.tr("Projects Directory")), 0, 0)
@@ -62,15 +71,18 @@ class SettingsDialog(QDialog):
 
     def selectProjectsDirectory(self):
         options = QFileDialog.Options()
-        directoryName = QFileDialog.getExistingDirectory(self, self.tr("Select Projects Directory"))
+        directoryName = QFileDialog.getExistingDirectory(
+            self, self.tr("Select Projects Directory"))
         self.edProjectsDirectory.setText(directoryName)
 
     def selectLineColor(self):
         color = QColorDialog.getColor()
         if color.isValid():
-            self.btLineColor.setStyleSheet("background-color: " + color.name())
+            self.btLineColor.setStyleSheet(
+                "background-color: " + color.name())
 
     def selectFontColor(self):
         color = QColorDialog.getColor()
         if color.isValid():
-            self.btFontColor.setStyleSheet("background-color: " + color.name())
+            self.btFontColor.setStyleSheet(
+                "background-color: " + color.name())
