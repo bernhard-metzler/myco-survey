@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="24"
+   height="24"
+   viewBox="0 0 24 24"
+   version="1.1"
+   id="svg10076"
+   sodipodi:docname="expand_more.svg"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs10080" />
+  <sodipodi:namedview
+     id="namedview10078"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="35.208333"
+     inkscape:cx="11.417752"
+     inkscape:cy="12.014201"
+     inkscape:window-width="1846"
+     inkscape:window-height="1011"
+     inkscape:window-x="74"
+     inkscape:window-y="32"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg10076" />
+  <path
+     d="m 11.29,14.709577 -4.59,-4.59 A 0.99702056,0.99702056 0 1 1 8.11,8.7095765 L 12,12.589577 15.88,8.7095765 a 0.99702056,0.99702056 0 1 1 1.41,1.4100005 l -4.59,4.59 a 0.996,0.996 0 0 1 -1.41,0 z"
+     id="path10074"
+     style="fill:#e4e7eb;fill-opacity:1" />
+</svg>

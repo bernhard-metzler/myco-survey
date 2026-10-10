@@ -1,0 +1,13 @@
+.claude
+.idea
+__pycache__
+archive
+docs
+release
+venv
+MycoSurvey.cal  
+MycoSurvey.pro  
+MycoSurvey.sh
+MycoSurvey.cfg
+MycoSurvey.spec
+MycoSurvey.sh
