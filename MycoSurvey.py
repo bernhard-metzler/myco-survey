@@ -327,6 +327,7 @@ class MycoSurvey(QMainWindow):
             self.showDiagram)
         self.measurementPanel.currentChanged.connect(
             self.changeMeasurementMode)
+        self.graphicsTab.currentChanged.connect(self.cancelMeasurements)
 
         try:
             self.loadSettingsData()
@@ -376,11 +377,17 @@ class MycoSurvey(QMainWindow):
 
     def changeMeasurementMode(self):
         """Switch the mode to match the selected measurement tab."""
+        self.cancelMeasurements()
         index = self.measurementPanel.currentIndex()
         if index == 0:
             self.setSporeMeasurementMode()
         else:
             self.setLengthMeasurementMode()
+
+    def cancelMeasurements(self):
+        """Discard started measurements, e.g. when switching tabs."""
+        for graphicsView in self.graphicsViews:
+            graphicsView.cancelMeasurement()
 
     def updateCalibrationImageDistance(self, imageDistance):
         """Take over the pixel distance measured in the calibration image."""
