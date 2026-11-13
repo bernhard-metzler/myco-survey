@@ -54,6 +54,7 @@ class GraphicsView(QGraphicsView):
         self.tmpSceneItems = []
         self.action = ACTION_NONE
         self.scaleBarItems = []
+        #self.setVisible(False)
 
     def setPixmap(self, pixmap):
         self.pixmapItem = QGraphicsPixmapItem(pixmap)

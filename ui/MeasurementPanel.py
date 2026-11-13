@@ -19,7 +19,8 @@
 import numpy as np
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QTableWidget,
-                             QTableWidgetItem, QHeaderView, QTabWidget)
+                             QTableWidgetItem, QHeaderView, QTabWidget,
+                             QAbstractScrollArea, QSizePolicy)
 
 
 class SporeMeasurementPage(QWidget):
@@ -57,14 +58,27 @@ class SporeMeasurementPage(QWidget):
         self.statisticsTable.setItem(3, 3, QTableWidgetItem("10% >"))
         self.statisticsTable.setItem(4, 3, QTableWidgetItem(self.tr("Max")))
         self.statisticsTable.verticalHeader().setVisible(False)
-        self.statisticsTable.setMaximumHeight(185)
+        self.statisticsTable.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.statisticsTable.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarAlwaysOff)
+        self.statisticsTable.setSizeAdjustPolicy(
+            QAbstractScrollArea.AdjustToContents)
+        self.statisticsTable.setSizePolicy(
+            QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         self.btCopyFormula = QPushButton(self.tr("Copy Formula"))
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         layout.addWidget(self.measurementTable)
         layout.addWidget(self.statisticsTable)
-        layout.addWidget(self.btCopyFormula)
+        # The button keeps a distance to the panel edges, while the tables
+        # span the full width.
+        buttonLayout = QVBoxLayout()
+        buttonLayout.setContentsMargins(12, 12, 12, 12)
+        buttonLayout.addWidget(self.btCopyFormula)
+        layout.addLayout(buttonLayout)
         self.setLayout(layout)
 
     def addMeasurement(self, length, width, ratio):
@@ -137,9 +151,17 @@ class LengthMeasurementPage(QWidget):
         self.statisticsTable.setItem(3, 1, QTableWidgetItem("10% >"))
         self.statisticsTable.setItem(4, 1, QTableWidgetItem(self.tr("Max")))
         self.statisticsTable.verticalHeader().setVisible(False)
-        self.statisticsTable.setMaximumHeight(185)
+        self.statisticsTable.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.statisticsTable.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarAlwaysOff)
+        self.statisticsTable.setSizeAdjustPolicy(
+            QAbstractScrollArea.AdjustToContents)
+        self.statisticsTable.setSizePolicy(
+            QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         layout.addWidget(self.measurementTable)
         layout.addWidget(self.statisticsTable)
         self.setLayout(layout)

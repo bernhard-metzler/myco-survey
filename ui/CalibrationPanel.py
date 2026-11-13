@@ -29,6 +29,9 @@ class CalibrationPanel(QWidget):
     def __init__(self, parent):
         super().__init__()
         self.parent = parent
+        # Paint the stylesheet background (like the measurement panel)
+        # instead of letting the lighter splitter shine through.
+        self.setAttribute(Qt.WA_StyledBackground, True)
 
         self.calibrationTable = QTableWidget()
         self.calibrationTable.setSelectionMode(QTableWidget.SingleSelection)
@@ -80,13 +83,22 @@ class CalibrationPanel(QWidget):
         self.btCancel = QPushButton(self.tr("Cancel"))
         self.btCancel.setVisible(False)
 
+        # The buttons keep a distance to the panel edges, while the table
+        # and the group box span the full width.
+        buttonLayout = QVBoxLayout()
+        buttonLayout.setContentsMargins(12, 12, 12, 12)
+        buttonLayout.setSpacing(6)
+        buttonLayout.addWidget(self.btAdd)
+        buttonLayout.addWidget(self.btDelete)
+        buttonLayout.addWidget(self.btSave)
+        buttonLayout.addWidget(self.btCancel)
+
         panelLayout = QVBoxLayout()
+        panelLayout.setContentsMargins(0, 0, 0, 0)
+        panelLayout.setSpacing(0)
         panelLayout.addWidget(self.calibrationTable)
         panelLayout.addWidget(self.calibrationWidget)
-        panelLayout.addWidget(self.btAdd)
-        panelLayout.addWidget(self.btDelete)
-        panelLayout.addWidget(self.btSave)
-        panelLayout.addWidget(self.btCancel)
+        panelLayout.addLayout(buttonLayout)
         panelLayout.addStretch()
         self.setLayout(panelLayout)
 

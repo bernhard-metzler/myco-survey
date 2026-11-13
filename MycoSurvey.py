@@ -28,7 +28,7 @@ from PyQt5.QtCore import Qt, QSize, QTranslator
 from PyQt5.QtGui import QImage, QPixmap, QIcon, QPainter
 from PyQt5.QtWidgets import (QMessageBox, QMainWindow, QWidget, QMenu,
                              QAction, QFileDialog, QHBoxLayout, QToolBar,
-                             QSplitter, QSplashScreen, QToolButton,
+                             QSplitter, QSplashScreen,
                              QDialogButtonBox, QTabWidget, QApplication)
 
 from ui.GraphicsView import GraphicsView
@@ -38,7 +38,7 @@ from ui.NewProjectDialog import NewProjectDialog
 from ui.SettingsDialog import SettingsDialog
 from ui.AboutDialog import AboutDialog
 
-VERSION = "1.1"
+VERSION = "1.2"
 SETTINGS_FILE_PATH = "MycoSurvey.cfg"
 CALIBRATIONS_FILE_PATH = "MycoSurvey.cal"
 
@@ -282,10 +282,8 @@ class MycoSurvey(QMainWindow):
         self.sporeMeasurementToolbar = QToolBar()
         self.lengthMeasurementToolbar = QToolBar()
         self.calibrationToolbar = QToolBar()
-        self.zoomToolbar = QToolBar()
-        self.viewToolbar = QToolBar()
-        self.btHideMeasurements = QToolButton()
-        self.btHideScaleBar = QToolButton()
+        self.hideMeasurementsAct = QAction()
+        self.hideScaleBarAct = QAction()
         self.fileMenu = QMenu()
         self.exportMenu = QMenu()
         self.helpMenu = QMenu()
@@ -298,6 +296,7 @@ class MycoSurvey(QMainWindow):
         mainWidget = QWidget()
         self.setCentralWidget(mainWidget)
         mainLayout = QHBoxLayout()
+        mainLayout.setContentsMargins(0, 0, 0, 0)
         self.mainView = QSplitter(Qt.Horizontal)
         self.mainView.addWidget(self.measurementPanel)
         self.mainView.addWidget(self.calibrationPanel)
@@ -357,7 +356,6 @@ class MycoSurvey(QMainWindow):
         self.sporeMeasurementToolbar.hide()
         self.lengthMeasurementToolbar.hide()
         self.calibrationToolbar.show()
-        self.viewToolbar.hide()
 
     def setSporeMeasurementMode(self):
         self.measurementPanel.show()
@@ -365,7 +363,6 @@ class MycoSurvey(QMainWindow):
         self.sporeMeasurementToolbar.show()
         self.lengthMeasurementToolbar.hide()
         self.calibrationToolbar.hide()
-        self.viewToolbar.show()
 
     def setLengthMeasurementMode(self):
         self.measurementPanel.show()
@@ -373,7 +370,6 @@ class MycoSurvey(QMainWindow):
         self.sporeMeasurementToolbar.hide()
         self.lengthMeasurementToolbar.show()
         self.calibrationToolbar.hide()
-        self.viewToolbar.show()
 
     def changeMeasurementMode(self):
         """Switch the mode to match the selected measurement tab."""
@@ -794,8 +790,8 @@ class MycoSurvey(QMainWindow):
         clipboard.setText(strFormula, mode=clipboard.Clipboard)
 
     def toggleMeasurements(self):
-        """Show or hide all measurements according to the view button."""
-        hide = self.btHideMeasurements.isChecked()
+        """Show or hide all measurements according to the view action."""
+        hide = self.hideMeasurementsAct.isChecked()
         for graphicsView in self.graphicsViews:
             graphicsView.hideMeasurements(hide)
         self.addLengthMeasurementAct.setEnabled(not hide)
@@ -807,7 +803,7 @@ class MycoSurvey(QMainWindow):
 
     def toggleScaleBar(self):
         for graphicsView in self.graphicsViews:
-            graphicsView.hideScaleBar(self.btHideScaleBar.isChecked())
+            graphicsView.hideScaleBar(self.hideScaleBarAct.isChecked())
 
     def settings(self):
         """Show the settings dialog and apply and save the changes."""
@@ -854,7 +850,7 @@ class MycoSurvey(QMainWindow):
 
     def showManual(self):
         webbrowser.open_new(
-            "file:///" + os.getcwd() + "/help/Anleitung-DE-V1.1.pdf")
+            "file:///" + os.getcwd() + "/help/Anleitung-DE-V1.2.pdf")
 
     def showAbout(self):
         dlg = AboutDialog()
@@ -977,44 +973,53 @@ class MycoSurvey(QMainWindow):
         self.zoomFitAct.setEnabled(False)
         self.zoomFitAct.triggered.connect(self.zoomFit)
 
+        self.hideMeasurementsAct.setIcon(QIcon("icons/HideMeasurements.png"))
+        self.hideMeasurementsAct.setParent(self)
+        self.hideMeasurementsAct.setCheckable(True)
+        self.hideMeasurementsAct.setEnabled(False)
+        self.hideMeasurementsAct.toggled.connect(self.toggleMeasurements)
+
+        self.hideScaleBarAct.setIcon(QIcon("icons/HideScaleBar.png"))
+        self.hideScaleBarAct.setParent(self)
+        self.hideScaleBarAct.setCheckable(True)
+        self.hideScaleBarAct.setEnabled(False)
+        self.hideScaleBarAct.toggled.connect(self.toggleScaleBar)
+
     def createToolbars(self):
+        # Each mode has one toolbar combining its measuring, zooming and
+        # (for the measurement modes) view actions.
         self.sporeMeasurementToolbar.setIconSize(QSize(48, 48))
         self.sporeMeasurementToolbar.addAction(self.addSporeMeasurementAct)
         self.sporeMeasurementToolbar.addAction(self.deleteSporeMeasurementAct)
+        self.sporeMeasurementToolbar.addSeparator()
+        self.sporeMeasurementToolbar.addAction(self.zoomInAct)
+        self.sporeMeasurementToolbar.addAction(self.zoomOutAct)
+        self.sporeMeasurementToolbar.addAction(self.zoomFitAct)
+        self.sporeMeasurementToolbar.addSeparator()
+        self.sporeMeasurementToolbar.addAction(self.hideMeasurementsAct)
+        self.sporeMeasurementToolbar.addAction(self.hideScaleBarAct)
         self.addToolBar(Qt.RightToolBarArea, self.sporeMeasurementToolbar)
 
         self.lengthMeasurementToolbar.setIconSize(QSize(48, 48))
         self.lengthMeasurementToolbar.addAction(self.addLengthMeasurementAct)
         self.lengthMeasurementToolbar.addAction(
             self.deleteLengthMeasurementAct)
+        self.lengthMeasurementToolbar.addSeparator()
+        self.lengthMeasurementToolbar.addAction(self.zoomInAct)
+        self.lengthMeasurementToolbar.addAction(self.zoomOutAct)
+        self.lengthMeasurementToolbar.addAction(self.zoomFitAct)
+        self.lengthMeasurementToolbar.addSeparator()
+        self.lengthMeasurementToolbar.addAction(self.hideMeasurementsAct)
+        self.lengthMeasurementToolbar.addAction(self.hideScaleBarAct)
         self.addToolBar(Qt.RightToolBarArea, self.lengthMeasurementToolbar)
 
         self.calibrationToolbar.setIconSize(QSize(48, 48))
         self.calibrationToolbar.addAction(self.calibrationMeasurementAct)
+        self.calibrationToolbar.addSeparator()
+        self.calibrationToolbar.addAction(self.zoomInAct)
+        self.calibrationToolbar.addAction(self.zoomOutAct)
+        self.calibrationToolbar.addAction(self.zoomFitAct)
         self.addToolBar(Qt.RightToolBarArea, self.calibrationToolbar)
-
-        self.zoomToolbar.setIconSize(QSize(48, 48))
-        self.zoomToolbar.addAction(self.zoomInAct)
-        self.zoomToolbar.addAction(self.zoomOutAct)
-        self.zoomToolbar.addAction(self.zoomFitAct)
-        self.addToolBar(Qt.RightToolBarArea, self.zoomToolbar)
-
-        self.btHideMeasurements.setParent(self)
-        self.btHideMeasurements.setIcon(QIcon("icons/HideMeasurements.png"))
-        self.btHideMeasurements.setCheckable(True)
-        self.btHideMeasurements.setEnabled(False)
-        self.btHideMeasurements.toggled.connect(self.toggleMeasurements)
-
-        self.btHideScaleBar.setParent(self)
-        self.btHideScaleBar.setIcon(QIcon("icons/HideScaleBar.png"))
-        self.btHideScaleBar.setCheckable(True)
-        self.btHideScaleBar.setEnabled(False)
-        self.btHideScaleBar.toggled.connect(self.toggleScaleBar)
-
-        self.viewToolbar.setIconSize(QSize(48, 48))
-        self.viewToolbar.addWidget(self.btHideMeasurements)
-        self.viewToolbar.addWidget(self.btHideScaleBar)
-        self.addToolBar(Qt.RightToolBarArea, self.viewToolbar)
 
     def createMenus(self):
         self.exportMenu.setTitle(self.tr("&Export"))
@@ -1050,17 +1055,17 @@ class MycoSurvey(QMainWindow):
                 self.project.hasLengthMeasurements())
             self.deleteSporeMeasurementAct.setEnabled(
                 self.project.hasSporeMeasurements())
-            self.btHideMeasurements.setEnabled(True)
-            self.btHideScaleBar.setEnabled(True)
+            self.hideMeasurementsAct.setEnabled(True)
+            self.hideScaleBarAct.setEnabled(True)
         else:
             self.addLengthMeasurementAct.setEnabled(False)
             self.addSporeMeasurementAct.setEnabled(False)
             self.deleteLengthMeasurementAct.setEnabled(False)
             self.deleteSporeMeasurementAct.setEnabled(False)
-            self.btHideMeasurements.setEnabled(False)
-            self.btHideMeasurements.setChecked(False)
-            self.btHideScaleBar.setEnabled(False)
-            self.btHideScaleBar.setChecked(False)
+            self.hideMeasurementsAct.setEnabled(False)
+            self.hideMeasurementsAct.setChecked(False)
+            self.hideScaleBarAct.setEnabled(False)
+            self.hideScaleBarAct.setChecked(False)
         self.updateZoomActions()
 
     def updateZoomActions(self):
