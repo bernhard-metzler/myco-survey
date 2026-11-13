@@ -42,65 +42,108 @@
 <context>
     <name>CalibrationPanel</name>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="63"/>
+        <location filename="../ui/CalibrationPanel.py" line="66"/>
         <source>Name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="71"/>
+        <location filename="../ui/CalibrationPanel.py" line="74"/>
         <source>Scale</source>
         <translation>Maßstab</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="65"/>
+        <location filename="../ui/CalibrationPanel.py" line="68"/>
         <source>Object Distance</source>
         <translation>Objektdistanz</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="68"/>
+        <location filename="../ui/CalibrationPanel.py" line="71"/>
         <source>Image Distance</source>
         <translation>Bilddistanz</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="74"/>
+        <location filename="../ui/CalibrationPanel.py" line="77"/>
         <source>Add</source>
         <translation>Hinzufügen</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="75"/>
+        <location filename="../ui/CalibrationPanel.py" line="78"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="77"/>
+        <location filename="../ui/CalibrationPanel.py" line="80"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../ui/CalibrationPanel.py" line="80"/>
+        <location filename="../ui/CalibrationPanel.py" line="83"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
 </context>
 <context>
+    <name>DiagramDialog</name>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="47"/>
+        <source>Spore Diagram</source>
+        <translation>Sporendiagramm</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="74"/>
+        <source>Length (um)</source>
+        <translation>Länge (µm)</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="76"/>
+        <source>Width (um)</source>
+        <translation>Breite (µm)</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="80"/>
+        <source>N = {}</source>
+        <translation>N = {}</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="87"/>
+        <source>Measurements</source>
+        <translation>Messungen</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="94"/>
+        <source>10-90 % range</source>
+        <translation>Bereich 10–90 %</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="101"/>
+        <source>Mean</source>
+        <translation>Mittelwert</translation>
+    </message>
+    <message>
+        <location filename="../ui/DiagramDialog.py" line="56"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>LengthMeasurementPage</name>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="129"/>
+        <location filename="../ui/MeasurementPanel.py" line="146"/>
         <source>L</source>
         <translation>L</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="134"/>
+        <location filename="../ui/MeasurementPanel.py" line="151"/>
         <source>Min</source>
         <translation>Min</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="136"/>
+        <location filename="../ui/MeasurementPanel.py" line="153"/>
         <source>Mean</source>
         <translation>Mittel</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="138"/>
+        <location filename="../ui/MeasurementPanel.py" line="155"/>
         <source>Max</source>
         <translation>Max</translation>
     </message>
@@ -108,12 +151,12 @@
 <context>
     <name>MeasurementPanel</name>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="185"/>
+        <location filename="../ui/MeasurementPanel.py" line="210"/>
         <source>SPORES</source>
         <translation>SPOREN</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="186"/>
+        <location filename="../ui/MeasurementPanel.py" line="211"/>
         <source>LENGTHS</source>
         <translation>LÄNGEN</translation>
     </message>
@@ -121,203 +164,203 @@
 <context>
     <name>MycoSurvey</name>
     <message>
-        <location filename="../MycoSurvey.py" line="621"/>
+        <location filename="../MycoSurvey.py" line="620"/>
         <source>Save Project</source>
         <translation>Projekt speichern</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="621"/>
+        <location filename="../MycoSurvey.py" line="620"/>
         <source>MycoSurvey Project (*.mpj)</source>
         <translation>MycoSurvey Projekt (*.mpj)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="642"/>
+        <location filename="../MycoSurvey.py" line="641"/>
         <source>Error: Cannot save project.</source>
         <translation>Fehler: Kann Projekt nicht speichern.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="649"/>
+        <location filename="../MycoSurvey.py" line="648"/>
         <source>Export Image</source>
         <translation>Bild exportieren</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="649"/>
+        <location filename="../MycoSurvey.py" line="648"/>
         <source>Images (*.jpeg *.jpg *.JPEG *.JPG)</source>
         <translation>Bilder (*jpeg *jpg *JPEG *JPG)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="672"/>
+        <location filename="../MycoSurvey.py" line="671"/>
         <source>Error: Cannot export image.</source>
         <translation>Fehler: Kann Bild nicht exportieren.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="679"/>
+        <location filename="../MycoSurvey.py" line="678"/>
         <source>Export Data</source>
         <translation>Daten exportieren</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="679"/>
+        <location filename="../MycoSurvey.py" line="678"/>
         <source>Text File (*.csv)</source>
         <translation>Textdatei (*.csv)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="689"/>
+        <location filename="../MycoSurvey.py" line="688"/>
         <source>Min</source>
         <translation>Min</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="689"/>
+        <location filename="../MycoSurvey.py" line="688"/>
         <source>Mean</source>
         <translation>Mittel</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="690"/>
+        <location filename="../MycoSurvey.py" line="689"/>
         <source>Max</source>
         <translation>Max</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="696"/>
+        <location filename="../MycoSurvey.py" line="695"/>
         <source>Index; Length; Width; Q
 </source>
         <translation>Index; Länge; Breite; Q
 </translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="725"/>
+        <location filename="../MycoSurvey.py" line="724"/>
         <source>Error: Cannot export data.</source>
         <translation>Fehler: Kann Daten nicht exportieren.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="843"/>
+        <location filename="../MycoSurvey.py" line="850"/>
         <source>Error: Cannot save settings.</source>
         <translation>Fehler: Kann Einstellungen nicht speichern.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="929"/>
+        <location filename="../MycoSurvey.py" line="936"/>
         <source>&amp;About</source>
         <translation>&amp;Über</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="1020"/>
+        <location filename="../MycoSurvey.py" line="1036"/>
         <source>&amp;Export</source>
         <translation>&amp;Exportieren</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="1025"/>
+        <location filename="../MycoSurvey.py" line="1041"/>
         <source>&amp;File</source>
         <translation>&amp;Datei</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="1039"/>
+        <location filename="../MycoSurvey.py" line="1055"/>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="420"/>
+        <location filename="../MycoSurvey.py" line="419"/>
         <source>Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)</source>
         <translation>Bilder (*.jpeg *.JPEG *jpg *.JPG *.bmp *.BMP)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="420"/>
+        <location filename="../MycoSurvey.py" line="419"/>
         <source>Select Image</source>
         <translation>Bild auswählen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="529"/>
+        <location filename="../MycoSurvey.py" line="528"/>
         <source>Error: Mismatch of image dimensions with dimensions of  calibration image.</source>
         <translation>Fehler: Bildgröße und Größe des Kalibrationsbildes passen nicht zusammen.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="714"/>
+        <location filename="../MycoSurvey.py" line="713"/>
         <source>Index; Length
 </source>
         <translation>Index; Länge
 </translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="503"/>
+        <location filename="../MycoSurvey.py" line="502"/>
         <source>Ok</source>
         <translation>Ok</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="817"/>
+        <location filename="../MycoSurvey.py" line="824"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="815"/>
+        <location filename="../MycoSurvey.py" line="822"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="900"/>
+        <location filename="../MycoSurvey.py" line="907"/>
         <source>&amp;Close Project</source>
         <translation>Projekt &amp;schließen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="921"/>
+        <location filename="../MycoSurvey.py" line="928"/>
         <source>E&amp;xit</source>
         <translation>&amp;Beenden</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="560"/>
+        <location filename="../MycoSurvey.py" line="559"/>
         <source>Open Project</source>
         <translation>Projekt auswählen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="887"/>
+        <location filename="../MycoSurvey.py" line="894"/>
         <source>&amp;New Project...</source>
         <translation>&amp;Neues Projekt...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="891"/>
+        <location filename="../MycoSurvey.py" line="898"/>
         <source>&amp;Open Project...</source>
         <translation>Projekt &amp;öffnen...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="895"/>
+        <location filename="../MycoSurvey.py" line="902"/>
         <source>&amp;Save Project...</source>
         <translation>Projekt &amp;speichern...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="905"/>
+        <location filename="../MycoSurvey.py" line="912"/>
         <source>&amp;Image...</source>
         <translation>B&amp;ild...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="909"/>
+        <location filename="../MycoSurvey.py" line="916"/>
         <source>&amp;Data...</source>
         <translation>&amp;Daten...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="913"/>
+        <location filename="../MycoSurvey.py" line="920"/>
         <source>C&amp;alibration...</source>
         <translation>&amp;Kalibrierung...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="917"/>
+        <location filename="../MycoSurvey.py" line="924"/>
         <source>Se&amp;ttings...</source>
         <translation>Eins&amp;tellungen...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="925"/>
+        <location filename="../MycoSurvey.py" line="932"/>
         <source>&amp;Manual</source>
         <translation>&amp;Anleitung</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="610"/>
+        <location filename="../MycoSurvey.py" line="609"/>
         <source>Error: Cannot open file: %s</source>
         <translation>Fehler: Kann Datei nicht öffnen: %s</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="496"/>
+        <location filename="../MycoSurvey.py" line="495"/>
         <source>No calibration data found!
 Please perform a calibration before creating a new project.</source>
         <translation>Keine Kalibrierdaten gefunden!
 Bitte führen Sie eine Kalibrierung durch, bevor Sie ein neues Projekt erstellen.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="349"/>
+        <location filename="../MycoSurvey.py" line="351"/>
         <source>Error: The calibration file is damaged. It has been renamed to %s.</source>
         <translation>Fehler: Die Kalibrierdatei ist beschädigt. Sie wurde in %s umbenannt.</translation>
     </message>
@@ -421,39 +464,44 @@ Bitte führen Sie eine Kalibrierung durch, bevor Sie ein neues Projekt erstellen
 <context>
     <name>SporeMeasurementPage</name>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="46"/>
+        <location filename="../ui/MeasurementPanel.py" line="47"/>
         <source>L</source>
         <translation>L</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="46"/>
+        <location filename="../ui/MeasurementPanel.py" line="47"/>
         <source>W</source>
         <translation>B</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="46"/>
+        <location filename="../ui/MeasurementPanel.py" line="47"/>
         <source>Q</source>
         <translation>Q</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="54"/>
+        <location filename="../ui/MeasurementPanel.py" line="55"/>
         <source>Min</source>
         <translation>Min</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="56"/>
+        <location filename="../ui/MeasurementPanel.py" line="57"/>
         <source>Mean</source>
         <translation>Mittel</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="58"/>
+        <location filename="../ui/MeasurementPanel.py" line="59"/>
         <source>Max</source>
         <translation>Max</translation>
     </message>
     <message>
-        <location filename="../ui/MeasurementPanel.py" line="62"/>
+        <location filename="../ui/MeasurementPanel.py" line="69"/>
         <source>Copy Formula</source>
         <translation>Formel kopieren</translation>
+    </message>
+    <message>
+        <location filename="../ui/MeasurementPanel.py" line="70"/>
+        <source>Show Diagram</source>
+        <translation>Diagramm anzeigen</translation>
     </message>
 </context>
 </TS>

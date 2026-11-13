@@ -86,7 +86,6 @@ QPushButton:pressed {
 QPushButton:focus {
     border: 1px solid #00b2ff;
 }
-
 /* Sekundärer / Text-Button: transparent, Akzentfarbe als Text */
 QPushButton[flat="true"] {
     background: transparent;

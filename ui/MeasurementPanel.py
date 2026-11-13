@@ -67,17 +67,20 @@ class SporeMeasurementPage(QWidget):
             QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         self.btCopyFormula = QPushButton(self.tr("Copy Formula"))
+        self.btShowDiagram = QPushButton(self.tr("Show Diagram"))
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.measurementTable)
         layout.addWidget(self.statisticsTable)
-        # The button keeps a distance to the panel edges, while the tables
+        # The buttons keep a distance to the panel edges, while the tables
         # span the full width.
         buttonLayout = QVBoxLayout()
         buttonLayout.setContentsMargins(12, 12, 12, 12)
+        buttonLayout.setSpacing(8)
         buttonLayout.addWidget(self.btCopyFormula)
+        buttonLayout.addWidget(self.btShowDiagram)
         layout.addLayout(buttonLayout)
         self.setLayout(layout)
 

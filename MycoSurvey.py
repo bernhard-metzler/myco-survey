@@ -37,6 +37,7 @@ from ui.CalibrationPanel import CalibrationPanel
 from ui.NewProjectDialog import NewProjectDialog
 from ui.SettingsDialog import SettingsDialog
 from ui.AboutDialog import AboutDialog
+from ui.DiagramDialog import DiagramDialog
 
 VERSION = "1.2"
 SETTINGS_FILE_PATH = "MycoSurvey.cfg"
@@ -322,6 +323,8 @@ class MycoSurvey(QMainWindow):
         self.calibrationPanel.btDelete.pressed.connect(self.deleteCalibration)
         self.measurementPanel.sporePage.btCopyFormula.pressed.connect(
             self.copyFormula)
+        self.measurementPanel.sporePage.btShowDiagram.clicked.connect(
+            self.showDiagram)
         self.measurementPanel.currentChanged.connect(
             self.changeMeasurementMode)
 
@@ -789,6 +792,14 @@ class MycoSurvey(QMainWindow):
         clipboard.clear(mode=clipboard.Clipboard)
         clipboard.setText(strFormula, mode=clipboard.Clipboard)
 
+    def showDiagram(self):
+        """Show the spore measurements as scatter plot."""
+        if not self.project:
+            return
+        statistics, _ = self.project.getSporeStatistics()
+        dlg = DiagramDialog(self.project.getSporeData(), statistics, self)
+        dlg.exec_()
+
     def toggleMeasurements(self):
         """Show or hide all measurements according to the view action."""
         hide = self.hideMeasurementsAct.isChecked()
@@ -1057,7 +1068,10 @@ class MycoSurvey(QMainWindow):
                 self.project.hasSporeMeasurements())
             self.hideMeasurementsAct.setEnabled(True)
             self.hideScaleBarAct.setEnabled(True)
+            self.measurementPanel.sporePage.btShowDiagram.setEnabled(
+                self.project.hasSporeMeasurements())
         else:
+            self.measurementPanel.sporePage.btShowDiagram.setEnabled(False)
             self.addLengthMeasurementAct.setEnabled(False)
             self.addSporeMeasurementAct.setEnabled(False)
             self.deleteLengthMeasurementAct.setEnabled(False)
