@@ -164,205 +164,210 @@
 <context>
     <name>MycoSurvey</name>
     <message>
-        <location filename="../MycoSurvey.py" line="620"/>
+        <location filename="../MycoSurvey.py" line="664"/>
         <source>Save Project</source>
         <translation>Projekt speichern</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="620"/>
+        <location filename="../MycoSurvey.py" line="664"/>
         <source>MycoSurvey Project (*.mpj)</source>
         <translation>MycoSurvey Projekt (*.mpj)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="641"/>
+        <location filename="../MycoSurvey.py" line="685"/>
         <source>Error: Cannot save project.</source>
         <translation>Fehler: Kann Projekt nicht speichern.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="648"/>
+        <location filename="../MycoSurvey.py" line="692"/>
         <source>Export Image</source>
         <translation>Bild exportieren</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="648"/>
+        <location filename="../MycoSurvey.py" line="692"/>
         <source>Images (*.jpeg *.jpg *.JPEG *.JPG)</source>
         <translation>Bilder (*jpeg *jpg *JPEG *JPG)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="671"/>
+        <location filename="../MycoSurvey.py" line="715"/>
         <source>Error: Cannot export image.</source>
         <translation>Fehler: Kann Bild nicht exportieren.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="678"/>
+        <location filename="../MycoSurvey.py" line="722"/>
         <source>Export Data</source>
         <translation>Daten exportieren</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="678"/>
+        <location filename="../MycoSurvey.py" line="722"/>
         <source>Text File (*.csv)</source>
         <translation>Textdatei (*.csv)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="688"/>
+        <location filename="../MycoSurvey.py" line="732"/>
         <source>Min</source>
         <translation>Min</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="688"/>
+        <location filename="../MycoSurvey.py" line="732"/>
         <source>Mean</source>
         <translation>Mittel</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="689"/>
+        <location filename="../MycoSurvey.py" line="733"/>
         <source>Max</source>
         <translation>Max</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="695"/>
+        <location filename="../MycoSurvey.py" line="739"/>
         <source>Index; Length; Width; Q
 </source>
         <translation>Index; Länge; Breite; Q
 </translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="724"/>
+        <location filename="../MycoSurvey.py" line="768"/>
         <source>Error: Cannot export data.</source>
         <translation>Fehler: Kann Daten nicht exportieren.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="850"/>
+        <location filename="../MycoSurvey.py" line="899"/>
         <source>Error: Cannot save settings.</source>
         <translation>Fehler: Kann Einstellungen nicht speichern.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="936"/>
+        <location filename="../MycoSurvey.py" line="990"/>
         <source>&amp;About</source>
         <translation>&amp;Über</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="1036"/>
+        <location filename="../MycoSurvey.py" line="1090"/>
         <source>&amp;Export</source>
         <translation>&amp;Exportieren</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="1041"/>
+        <location filename="../MycoSurvey.py" line="1095"/>
         <source>&amp;File</source>
         <translation>&amp;Datei</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="1055"/>
+        <location filename="../MycoSurvey.py" line="1109"/>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="419"/>
+        <location filename="../MycoSurvey.py" line="463"/>
         <source>Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)</source>
         <translation>Bilder (*.jpeg *.JPEG *jpg *.JPG *.bmp *.BMP)</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="419"/>
+        <location filename="../MycoSurvey.py" line="463"/>
         <source>Select Image</source>
         <translation>Bild auswählen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="528"/>
+        <location filename="../MycoSurvey.py" line="572"/>
         <source>Error: Mismatch of image dimensions with dimensions of  calibration image.</source>
         <translation>Fehler: Bildgröße und Größe des Kalibrationsbildes passen nicht zusammen.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="713"/>
+        <location filename="../MycoSurvey.py" line="757"/>
         <source>Index; Length
 </source>
         <translation>Index; Länge
 </translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="502"/>
+        <location filename="../MycoSurvey.py" line="546"/>
         <source>Ok</source>
         <translation>Ok</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="824"/>
+        <location filename="../MycoSurvey.py" line="868"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="822"/>
+        <location filename="../MycoSurvey.py" line="866"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="907"/>
+        <location filename="../MycoSurvey.py" line="961"/>
         <source>&amp;Close Project</source>
         <translation>Projekt &amp;schließen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="928"/>
+        <location filename="../MycoSurvey.py" line="982"/>
         <source>E&amp;xit</source>
         <translation>&amp;Beenden</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="559"/>
+        <location filename="../MycoSurvey.py" line="603"/>
         <source>Open Project</source>
         <translation>Projekt auswählen</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="894"/>
+        <location filename="../MycoSurvey.py" line="948"/>
         <source>&amp;New Project...</source>
         <translation>&amp;Neues Projekt...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="898"/>
+        <location filename="../MycoSurvey.py" line="952"/>
         <source>&amp;Open Project...</source>
         <translation>Projekt &amp;öffnen...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="902"/>
+        <location filename="../MycoSurvey.py" line="956"/>
         <source>&amp;Save Project...</source>
         <translation>Projekt &amp;speichern...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="912"/>
+        <location filename="../MycoSurvey.py" line="966"/>
         <source>&amp;Image...</source>
         <translation>B&amp;ild...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="916"/>
+        <location filename="../MycoSurvey.py" line="970"/>
         <source>&amp;Data...</source>
         <translation>&amp;Daten...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="920"/>
+        <location filename="../MycoSurvey.py" line="974"/>
         <source>C&amp;alibration...</source>
         <translation>&amp;Kalibrierung...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="924"/>
+        <location filename="../MycoSurvey.py" line="978"/>
         <source>Se&amp;ttings...</source>
         <translation>Eins&amp;tellungen...</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="932"/>
+        <location filename="../MycoSurvey.py" line="986"/>
         <source>&amp;Manual</source>
         <translation>&amp;Anleitung</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="609"/>
+        <location filename="../MycoSurvey.py" line="653"/>
         <source>Error: Cannot open file: %s</source>
         <translation>Fehler: Kann Datei nicht öffnen: %s</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="495"/>
+        <location filename="../MycoSurvey.py" line="539"/>
         <source>No calibration data found!
 Please perform a calibration before creating a new project.</source>
         <translation>Keine Kalibrierdaten gefunden!
 Bitte führen Sie eine Kalibrierung durch, bevor Sie ein neues Projekt erstellen.</translation>
     </message>
     <message>
-        <location filename="../MycoSurvey.py" line="351"/>
+        <location filename="../MycoSurvey.py" line="389"/>
         <source>Error: The calibration file is damaged. It has been renamed to %s.</source>
         <translation>Fehler: Die Kalibrierdatei ist beschädigt. Sie wurde in %s umbenannt.</translation>
+    </message>
+    <message>
+        <location filename="../MycoSurvey.py" line="903"/>
+        <source>The new language will be used after restarting MycoSurvey.</source>
+        <translation>Die neue Sprache wird nach einem Neustart von MycoSurvey verwendet.</translation>
     </message>
 </context>
 <context>
@@ -406,59 +411,64 @@ Bitte führen Sie eine Kalibrierung durch, bevor Sie ein neues Projekt erstellen
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="51"/>
+        <location filename="../ui/SettingsDialog.py" line="58"/>
         <source>Projects Directory</source>
         <translation>Projektverzeichnis</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="73"/>
+        <location filename="../ui/SettingsDialog.py" line="80"/>
         <source>Select Projects Directory</source>
         <translation>Projektverzeichnis auswählen</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="43"/>
+        <location filename="../ui/SettingsDialog.py" line="48"/>
         <source>Simple</source>
         <translation>Einfach</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="44"/>
+        <location filename="../ui/SettingsDialog.py" line="49"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="45"/>
+        <location filename="../ui/SettingsDialog.py" line="50"/>
         <source>Extended</source>
         <translation>Erweitert</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="54"/>
+        <location filename="../ui/SettingsDialog.py" line="61"/>
         <source>Line Color</source>
         <translation>Linienfarbe</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="56"/>
+        <location filename="../ui/SettingsDialog.py" line="63"/>
         <source>Line Size</source>
         <translation>Linienbreite</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="58"/>
+        <location filename="../ui/SettingsDialog.py" line="65"/>
         <source>Font Color</source>
         <translation>Schriftfarbe</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="60"/>
+        <location filename="../ui/SettingsDialog.py" line="67"/>
         <source>Font Size</source>
         <translation>Schriftgröße</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="62"/>
+        <location filename="../ui/SettingsDialog.py" line="69"/>
         <source>Spore Formula</source>
         <translation>Sporenformel</translation>
     </message>
     <message>
-        <location filename="../ui/SettingsDialog.py" line="30"/>
+        <location filename="../ui/SettingsDialog.py" line="31"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <location filename="../ui/SettingsDialog.py" line="56"/>
+        <source>Language</source>
+        <translation>Sprache</translation>
     </message>
 </context>
 <context>

@@ -51,6 +51,8 @@ spores, and MycoSurvey computes the statistics and the spore formula for you.
   can be shown or hidden.
 - **Export** – export the annotated image as JPEG and the measurement data
   with statistics as CSV.
+- **English and German** – choose the language of the user interface in
+  *File → Settings…*; it is applied after restarting MycoSurvey.
 - **Customisable** – line colour and width, font colour and size of the
   measurement labels.
 - **Supported image formats** – JPEG and BMP.
@@ -125,9 +127,10 @@ python MycoSurvey.py
 | Pan the image                 | <kbd>Ctrl</kbd> + drag with left mouse button |
 | Show magnifier                | Hold <kbd>Shift</kbd> |
 
-A detailed user manual (in German) is available in
-[`help/Anleitung-DE-V1.2.pdf`](help/Anleitung-DE-V1.2.pdf) and can be opened
-from *Help → Manual*.
+A detailed user manual is available in English
+([`help/Manual-EN-V1.2.pdf`](help/Manual-EN-V1.2.pdf)) and German
+([`help/Anleitung-DE-V1.2.pdf`](help/Anleitung-DE-V1.2.pdf)). *Help → Manual*
+opens it in the language of the user interface.
 
 ## Building a standalone executable
 
@@ -144,12 +147,14 @@ into it, place it next to the folders `help/`, `icons/`, `lang/` and `style/`.
 ## Translations
 
 The user interface is written in English and ships with a German translation
-(`lang/lang_de.ts`). To update the translation after changing the source code:
+(`lang/lang_de.ts`). The language is selected in *File → Settings…* and
+stored in `MycoSurvey.cfg`; on first start it follows the system language.
+To update the translation after changing the source code:
 
 ```bash
 pylupdate5 MycoSurvey.pro       # update lang/lang_de.ts
 # edit lang/lang_de.ts with Qt Linguist
-lrelease MycoSurvey.pro         # compile lang/lang_de.qm
+lrelease lang/lang_de.ts       # compile lang/lang_de.qm
 ```
 
 ## Project structure
@@ -169,7 +174,7 @@ ui/                  Dialogs, panels and the image view
 icons/               Application and toolbar icons
 lang/                Translation files
 style/               Qt stylesheet and its icons
-help/                User manual (PDF)
+help/                User manuals (PDF, English and German)
 ```
 
 ## License

@@ -24,7 +24,7 @@ import webbrowser
 from pathlib import Path
 
 import numpy as np
-from PyQt5.QtCore import Qt, QSize, QTranslator
+from PyQt5.QtCore import Qt, QSize, QTranslator, QLocale
 from PyQt5.QtGui import QImage, QPixmap, QIcon, QPainter
 from PyQt5.QtWidgets import (QMessageBox, QMainWindow, QWidget, QMenu,
                              QAction, QFileDialog, QHBoxLayout, QToolBar,
@@ -46,6 +46,32 @@ CALIBRATIONS_FILE_PATH = "MycoSurvey.cal"
 MEASUREMENT_TYPE_SPORE: int = 1
 MEASUREMENT_TYPE_LENGTH: int = 2
 MIN_STATISTICS_COUNT: int = 3
+# Language of the source code strings; other languages need lang/lang_<xx>.qm
+SOURCE_LANGUAGE = "en"
+# User manual for each language, in the help directory
+MANUAL_FILE_NAMES = {"en": "Manual-EN-V1.2.pdf",
+                     "de": "Anleitung-DE-V1.2.pdf"}
+
+
+def defaultLanguage():
+    """Return the language used when the settings do not contain one."""
+    if QLocale.system().language() == QLocale.German:
+        return "de"
+    return SOURCE_LANGUAGE
+
+
+def installTranslation(language):
+    """Install the translation for language in the application.
+
+    Must be called before the first widget is created, because the texts
+    are translated when the widgets are built. Returns the translator,
+    which has to be kept alive as long as the translation is used.
+    """
+    translator = QTranslator()
+    if language != SOURCE_LANGUAGE:
+        if translator.load("lang/lang_" + language):
+            QApplication.instance().installTranslator(translator)
+    return translator
 
 
 def writeFileAtomic(filePath, text):
@@ -266,6 +292,24 @@ class MycoSurvey(QMainWindow):
         self.project = None
         self.calibrationData = []
         self.settingsData = None
+
+        # The settings contain the language and are therefore loaded
+        # before any translated text is created.
+        try:
+            self.loadSettingsData()
+        except (OSError, ValueError):
+            self.settingsData = {"Version": VERSION,
+                                 "Language": defaultLanguage(),
+                                 "ProjectsDirectory": "",
+                                 "LineColor": "#241f31", "LineSize": 3,
+                                 "FontColor": "#000000", "FontSize": 12,
+                                 "SporeFormula": "Normal"}
+            self.saveSettingsData()
+        self.settingsData.setdefault("Language", defaultLanguage())
+        # Language of this session; a changed setting applies after restart
+        self.language = self.settingsData["Language"]
+        self.translator = installTranslation(self.language)
+
         self.newProjectAct = QAction()
         self.openProjectAct = QAction()
         self.saveProjectAct = QAction()
@@ -335,15 +379,6 @@ class MycoSurvey(QMainWindow):
         self.graphicsTab.currentChanged.connect(self.cancelMeasurements)
         # Initial state without project (e.g. formula and diagram buttons)
         self.updateActions()
-
-        try:
-            self.loadSettingsData()
-        except (OSError, ValueError):
-            self.settingsData = {"Version": VERSION, "ProjectsDirectory": "",
-                                 "LineColor": "#241f31", "LineSize": 3,
-                                 "FontColor": "#000000", "FontSize": 12,
-                                 "SporeFormula": "Normal"}
-            self.saveSettingsData()
 
         try:
             self.loadCalibrationData()
@@ -837,6 +872,8 @@ class MycoSurvey(QMainWindow):
             self.tr("Save"))
         dlg.btSaveCancel.button(QDialogButtonBox.Cancel).setText(
             self.tr("Cancel"))
+        dlg.cbLanguage.setCurrentIndex(
+            dlg.cbLanguage.findData(self.settingsData["Language"]))
         dlg.edProjectsDirectory.setText(self.settingsData["ProjectsDirectory"])
         dlg.btLineColor.setStyleSheet(
             "background-color: " + self.settingsData["LineColor"])
@@ -844,9 +881,12 @@ class MycoSurvey(QMainWindow):
         dlg.btFontColor.setStyleSheet(
             "background-color: " + self.settingsData["FontColor"])
         dlg.sbFontSize.setValue(self.settingsData["FontSize"])
-        dlg.cbSporeFormula.setCurrentText(self.settingsData["SporeFormula"])
+        dlg.cbSporeFormula.setCurrentIndex(
+            dlg.cbSporeFormula.findData(self.settingsData["SporeFormula"]))
         if dlg.exec():
             try:
+                oldLanguage = self.settingsData["Language"]
+                self.settingsData["Language"] = dlg.cbLanguage.currentData()
                 self.settingsData["ProjectsDirectory"] = (
                     dlg.edProjectsDirectory.text())
                 self.settingsData["LineColor"] = (
@@ -864,6 +904,11 @@ class MycoSurvey(QMainWindow):
                 QMessageBox.critical(self, "MycoSurvey",
                                      self.tr("Error: Cannot save settings."))
                 return
+            if self.settingsData["Language"] != oldLanguage:
+                QMessageBox.information(
+                    self, "MycoSurvey",
+                    self.tr("The new language will be used after restarting "
+                            "MycoSurvey."))
 
     def loadSettingsData(self):
         with open(SETTINGS_FILE_PATH) as settingsFile:
@@ -874,8 +919,11 @@ class MycoSurvey(QMainWindow):
         writeFileAtomic(SETTINGS_FILE_PATH, jsonString)
 
     def showManual(self):
+        """Open the user manual in the language of the user interface."""
+        fileName = MANUAL_FILE_NAMES.get(self.language,
+                                         MANUAL_FILE_NAMES[SOURCE_LANGUAGE])
         webbrowser.open_new(
-            "file:///" + os.getcwd() + "/help/Anleitung-DE-V1.2.pdf")
+            "file:///" + os.path.join(os.getcwd(), "help", fileName))
 
     def showAbout(self):
         dlg = AboutDialog()
@@ -1109,10 +1157,7 @@ class MycoSurvey(QMainWindow):
 
 
 if __name__ == "__main__":
-    translator = QTranslator()
-    translator.load("lang/lang_de")
     app = QApplication(sys.argv)
-    app.installTranslator(translator)
     app.setWindowIcon(QIcon("icons/MycoSurvey.png"))
     app.setStyleSheet(Path("style/Myco.qss").read_text())
     mycoSurvey = MycoSurvey()

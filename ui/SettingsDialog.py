@@ -22,13 +22,18 @@ from PyQt5.QtWidgets import (QDialog, QGridLayout, QLabel, QLineEdit,
 
 
 class SettingsDialog(QDialog):
-    """Dialog for projects directory, line/font style and spore formula."""
+    """Dialog for language, projects directory, line/font style and spore
+    formula."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
 
         self.setWindowTitle(self.tr("Settings"))
         self.setMinimumWidth(640)
+        # The language names are shown in their own language
+        self.cbLanguage = QComboBox()
+        self.cbLanguage.addItem("English", userData="en")
+        self.cbLanguage.addItem("Deutsch", userData="de")
         self.edProjectsDirectory = QLineEdit()
         self.btProjectsDirectory = QPushButton("...")
         self.btLineColor = QPushButton()
@@ -48,20 +53,22 @@ class SettingsDialog(QDialog):
             QDialogButtonBox.Cancel | QDialogButtonBox.Save)
 
         layout = QGridLayout(self)
-        layout.addWidget(QLabel(self.tr("Projects Directory")), 0, 0)
-        layout.addWidget(self.edProjectsDirectory, 0, 1, 1, 3)
-        layout.addWidget(self.btProjectsDirectory, 0, 4)
-        layout.addWidget(QLabel(self.tr("Line Color")), 1, 0)
-        layout.addWidget(self.btLineColor, 1, 1)
-        layout.addWidget(QLabel(self.tr("Line Size")), 1, 3)
-        layout.addWidget(self.sbLineSize, 1, 4)
-        layout.addWidget(QLabel(self.tr("Font Color")), 2, 0)
-        layout.addWidget(self.btFontColor, 2, 1)
-        layout.addWidget(QLabel(self.tr("Font Size")), 2, 3)
-        layout.addWidget(self.sbFontSize, 2, 4)
-        layout.addWidget(QLabel(self.tr("Spore Formula")), 3, 0)
-        layout.addWidget(self.cbSporeFormula, 3, 1, 1, 4)
-        layout.addWidget(self.btSaveCancel, 4, 0, 1, 5)
+        layout.addWidget(QLabel(self.tr("Language")), 0, 0)
+        layout.addWidget(self.cbLanguage, 0, 1, 1, 4)
+        layout.addWidget(QLabel(self.tr("Projects Directory")), 1, 0)
+        layout.addWidget(self.edProjectsDirectory, 1, 1, 1, 3)
+        layout.addWidget(self.btProjectsDirectory, 1, 4)
+        layout.addWidget(QLabel(self.tr("Line Color")), 2, 0)
+        layout.addWidget(self.btLineColor, 2, 1)
+        layout.addWidget(QLabel(self.tr("Line Size")), 2, 3)
+        layout.addWidget(self.sbLineSize, 2, 4)
+        layout.addWidget(QLabel(self.tr("Font Color")), 3, 0)
+        layout.addWidget(self.btFontColor, 3, 1)
+        layout.addWidget(QLabel(self.tr("Font Size")), 3, 3)
+        layout.addWidget(self.sbFontSize, 3, 4)
+        layout.addWidget(QLabel(self.tr("Spore Formula")), 4, 0)
+        layout.addWidget(self.cbSporeFormula, 4, 1, 1, 4)
+        layout.addWidget(self.btSaveCancel, 5, 0, 1, 5)
 
         self.btProjectsDirectory.clicked.connect(self.selectProjectsDirectory)
         self.btLineColor.clicked.connect(self.selectLineColor)
