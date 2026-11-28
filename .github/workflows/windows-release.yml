@@ -1,0 +1,116 @@
+# Builds the Windows release of MycoSurvey with PyInstaller.
+#
+# Start it manually under Actions -> "Windows release" -> "Run workflow",
+# or push a tag like v1.2. The result is the artifact
+# MycoSurvey_Win_V<version>, containing MycoSurvey_Win_V<version>.zip.
+# For a tag the zip is also attached to the GitHub release of that tag.
+
+name: Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        # Same versions as the development environment
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyQt5==5.15.11 numpy==2.4.4 matplotlib==3.11.2 pyinstaller==6.22.3
+
+      - name: Read version
+        id: version
+        run: |
+          $match = Select-String -Path MycoSurvey.py -Pattern '^VERSION = "(.+)"'
+          $version = $match.Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "MycoSurvey version $version"
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller --noconfirm --clean `
+            --distpath build/dist --workpath build/work --specpath build `
+            --contents-directory libraries --onedir --noconsole `
+            --name MycoSurvey `
+            --icon "$PWD/icons/MycoSurvey.ico" `
+            MycoSurvey.py
+
+      - name: Assemble release folder
+        run: |
+          $app = "build/dist/MycoSurvey"
+          # Resources are loaded relative to the program directory
+          foreach ($dir in "help", "icons", "lang", "style") {
+            New-Item -ItemType Directory -Force "$app/$dir" | Out-Null
+          }
+          Copy-Item help/*.pdf "$app/help"
+          Copy-Item icons/*.png, icons/*.ico "$app/icons"
+          Copy-Item lang/*.qm "$app/lang"
+          Copy-Item -Recurse style/* "$app/style"
+          # Default settings without "Language": the first start follows
+          # the system language
+          @'
+          {
+              "Version": "${{ steps.version.outputs.version }}",
+              "ProjectsDirectory": "",
+              "LineColor": "#241f31",
+              "LineSize": 3,
+              "FontColor": "#000000",
+              "FontSize": 12,
+              "SporeFormula": "Normal"
+          }
+          '@ | Set-Content -Encoding utf8NoBOM "$app/MycoSurvey.cfg"
+          Get-ChildItem -Recurse $app -Depth 1 | Select-Object FullName
+
+      - name: Check build
+        run: |
+          $app = "build/dist/MycoSurvey"
+          foreach ($path in "MycoSurvey.exe", "style/Myco.qss", "lang/lang_de.qm",
+                            "libraries/PyQt5", "libraries/matplotlib", "libraries/numpy") {
+            if (-not (Test-Path "$app/$path")) { throw "Missing in release: $path" }
+          }
+          # Start the program and make sure it is still running after 20 s
+          $proc = Start-Process -FilePath "$PWD/$app/MycoSurvey.exe" `
+                    -WorkingDirectory "$PWD/$app" -PassThru
+          Start-Sleep -Seconds 20
+          if ($proc.HasExited) { throw "MycoSurvey.exe exited with code $($proc.ExitCode)" }
+          Stop-Process -Id $proc.Id -Force
+          Write-Host "MycoSurvey.exe started successfully"
+
+      - name: Create zip
+        run: |
+          $name = "MycoSurvey_Win_V${{ steps.version.outputs.version }}"
+          Compress-Archive -Path build/dist/MycoSurvey -DestinationPath "$name.zip"
+          Get-Item "$name.zip" | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MycoSurvey_Win_V${{ steps.version.outputs.version }}
+          path: MycoSurvey_Win_V${{ steps.version.outputs.version }}.zip
+
+      - name: Attach to GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "MycoSurvey_Win_V${{ steps.version.outputs.version }}.zip"
+          gh release view $env:GITHUB_REF_NAME 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME --title "MycoSurvey $env:GITHUB_REF_NAME" --notes "Windows release"
+          }
+          gh release upload $env:GITHUB_REF_NAME $zip --clobber
