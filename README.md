@@ -13,6 +13,7 @@
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776ab">
   <img alt="Qt" src="https://img.shields.io/badge/GUI-PyQt5-41cd52">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
+  <a href="https://github.com/bernhard-metzler/myco-survey/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/bernhard-metzler/myco-survey?label=download&color=00b2ff"></a>
 </p>
 
 ---
@@ -71,14 +72,25 @@ additionally the minimum (in parentheses), the mean and the maximum
 
 ## Installation
 
-### Requirements
+### Windows
+
+Download the ready-to-use Windows version, no Python installation required:
+
+**[⬇ MycoSurvey_Win_V1.2.zip](https://github.com/bernhard-metzler/myco-survey/releases/download/v1.2/MycoSurvey_Win_V1.2.zip)**
+(all versions on the [releases page](https://github.com/bernhard-metzler/myco-survey/releases))
+
+Unzip the file and start `MycoSurvey.exe` in the unzipped folder `MycoSurvey`.
+
+### From source
+
+#### Requirements
 
 - Python 3.11 or newer
 - [PyQt5](https://pypi.org/project/PyQt5/)
 - [NumPy](https://numpy.org/)
 - [Matplotlib](https://matplotlib.org/)
 
-### Setup
+#### Setup
 
 ```bash
 git clone https://github.com/bernhard-metzler/myco-survey.git
@@ -90,7 +102,7 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install PyQt5 numpy matplotlib
 ```
 
-### Run
+#### Run
 
 ```bash
 python MycoSurvey.py
@@ -143,6 +155,10 @@ pyinstaller MycoSurvey.spec
 
 The executable is created in `dist/`. Because the resources are not bundled
 into it, place it next to the folders `help/`, `icons/`, `lang/` and `style/`.
+
+The Windows release is built by the GitHub Actions workflow
+[`windows-release.yml`](.github/workflows/windows-release.yml). Pushing a tag
+like `v1.3` builds the zip and attaches it to the release of that tag.
 
 ## Translations
 
