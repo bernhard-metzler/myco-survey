@@ -78,27 +78,17 @@ QPushButton {
     min-height: 24px;
 }
 QPushButton:hover {
-    background-color: #3a3a3c;
+    border: 1px solid #00b2ff;
 }
 QPushButton:pressed {
     background-color: #f5f5f5;
 }
+/* outline: none unterdrückt das halbtransparente blaue Fokus-Rechteck,
+   das der Basis-Stil (Fusion) nach Tastatur-Navigation hinter den Text
+   zeichnet; der Fokus wird allein durch den Akzent-Rand angezeigt */
 QPushButton:focus {
     border: 1px solid #00b2ff;
-}
-/* Sekundärer / Text-Button: transparent, Akzentfarbe als Text */
-QPushButton[flat="true"] {
-    background: transparent;
-    color: #00b2ff;
-}
-QPushButton[flat="true"]:hover {
-    background-color: #3300b2ff;  /* 20 % Akzent als Fläche */
-}
-QPushButton[flat="true"]:pressed {
-    background-color: #4d00b2ff;
-}
-QPushButton[flat="true"]:disabled {
-    color: #6100b2ff;              /* 38 % Akzent */
+    outline: none;
 }
 
 QPushButton:disabled {
@@ -280,7 +270,7 @@ QComboBox {
     min-height: 24px;
 }
 QComboBox:hover {
-    background-color: #3d3c3f;
+    border: 1px solid #00b2ff;
 }
 QComboBox:focus {
     border: 1px solid #00b2ff;
@@ -331,7 +321,7 @@ QCheckBox::indicator {
     background: transparent;
 }
 QCheckBox::indicator:hover {
-    border-color: #ffffff;
+    border: 1px solid #00b2ff;
 }
 QCheckBox::indicator:checked {
     background-color: #00b2ff;
@@ -350,7 +340,7 @@ QRadioButton::indicator {
     background: transparent;
 }
 QRadioButton::indicator:hover {
-    border-color: #ffffff;
+    border: 1px solid #00b2ff;
 }
 QRadioButton::indicator:checked {
     border: 2px solid #00b2ff;

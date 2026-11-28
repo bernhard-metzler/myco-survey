@@ -45,6 +45,7 @@ CALIBRATIONS_FILE_PATH = "MycoSurvey.cal"
 
 MEASUREMENT_TYPE_SPORE: int = 1
 MEASUREMENT_TYPE_LENGTH: int = 2
+MIN_STATISTICS_COUNT: int = 3
 
 
 def writeFileAtomic(filePath, text):
@@ -193,7 +194,7 @@ class MeasurementProject:
         and ratio. With fewer than three measurements it contains NaN.
         """
         measurementCount = len(self.sporeMeasurements)
-        if measurementCount < 3:
+        if measurementCount < MIN_STATISTICS_COUNT:
             statistics = np.nan * np.ones((5, 3))
         else:
             statistics = np.zeros((5, 3))
@@ -211,7 +212,7 @@ class MeasurementProject:
         Same layout as getSporeStatistics(), with a single column.
         """
         measurementCount = len(self.lengthMeasurements)
-        if measurementCount < 3:
+        if measurementCount < MIN_STATISTICS_COUNT:
             statistics = np.nan * np.ones((5, 1))
         else:
             statistics = np.zeros((5, 1))
@@ -225,6 +226,10 @@ class MeasurementProject:
 
     def hasSporeMeasurements(self):
         return bool(self.sporeMeasurements)
+
+    def hasSporeStatistics(self):
+        """True if there are enough spore measurements for statistics."""
+        return len(self.sporeMeasurements) >= MIN_STATISTICS_COUNT
 
     def hasLengthMeasurements(self):
         return bool(self.lengthMeasurements)
@@ -328,6 +333,8 @@ class MycoSurvey(QMainWindow):
         self.measurementPanel.currentChanged.connect(
             self.changeMeasurementMode)
         self.graphicsTab.currentChanged.connect(self.cancelMeasurements)
+        # Initial state without project (e.g. formula and diagram buttons)
+        self.updateActions()
 
         try:
             self.loadSettingsData()
@@ -1075,9 +1082,14 @@ class MycoSurvey(QMainWindow):
                 self.project.hasSporeMeasurements())
             self.hideMeasurementsAct.setEnabled(True)
             self.hideScaleBarAct.setEnabled(True)
+            # Formula and diagram need the statistics (10/90 % range, mean)
+            hasStatistics = self.project.hasSporeStatistics()
+            self.measurementPanel.sporePage.btCopyFormula.setEnabled(
+                hasStatistics)
             self.measurementPanel.sporePage.btShowDiagram.setEnabled(
-                self.project.hasSporeMeasurements())
+                hasStatistics)
         else:
+            self.measurementPanel.sporePage.btCopyFormula.setEnabled(False)
             self.measurementPanel.sporePage.btShowDiagram.setEnabled(False)
             self.addLengthMeasurementAct.setEnabled(False)
             self.addSporeMeasurementAct.setEnabled(False)
