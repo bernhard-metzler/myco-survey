@@ -24,10 +24,10 @@ import webbrowser
 from pathlib import Path
 
 import numpy as np
-from PyQt5.QtCore import Qt, QSize, QTranslator, QLocale
+from PyQt5.QtCore import Qt, QSize, QTranslator, QLocale, QLibraryInfo
 from PyQt5.QtGui import QImage, QPixmap, QIcon, QPainter
 from PyQt5.QtWidgets import (QMessageBox, QMainWindow, QWidget, QMenu,
-                             QAction, QFileDialog, QHBoxLayout, QToolBar,
+                             QAction, QHBoxLayout, QToolBar,
                              QSplitter, QSplashScreen,
                              QDialogButtonBox, QTabWidget, QApplication)
 
@@ -38,8 +38,10 @@ from ui.NewProjectDialog import NewProjectDialog
 from ui.SettingsDialog import SettingsDialog
 from ui.AboutDialog import AboutDialog
 from ui.DiagramDialog import DiagramDialog
+from ui.CompareSpores import CompareSporesDialog
+from ui import FileDialog
 
-VERSION = "1.2"
+VERSION = "1.3"
 SETTINGS_FILE_PATH = "MycoSurvey.cfg"
 CALIBRATIONS_FILE_PATH = "MycoSurvey.cal"
 
@@ -49,8 +51,8 @@ MIN_STATISTICS_COUNT: int = 3
 # Language of the source code strings; other languages need lang/lang_<xx>.qm
 SOURCE_LANGUAGE = "en"
 # User manual for each language, in the help directory
-MANUAL_FILE_NAMES = {"en": "Manual-EN-V1.2.pdf",
-                     "de": "Anleitung-DE-V1.2.pdf"}
+MANUAL_FILE_NAMES = {"en": "Manual-EN-V1.3.pdf",
+                     "de": "Anleitung-DE-V1.3.pdf"}
 
 
 def defaultLanguage():
@@ -64,14 +66,21 @@ def installTranslation(language):
     """Install the translation for language in the application.
 
     Must be called before the first widget is created, because the texts
-    are translated when the widgets are built. Returns the translator,
-    which has to be kept alive as long as the translation is used.
+    are translated when the widgets are built. Also installs Qt's own
+    texts, e.g. of the file dialog or the standard buttons. Returns the
+    translators, which have to be kept alive as long as the translation is
+    used.
     """
     translator = QTranslator()
+    qtTranslator = QTranslator()
     if language != SOURCE_LANGUAGE:
         if translator.load("lang/lang_" + language):
             QApplication.instance().installTranslator(translator)
-    return translator
+        if qtTranslator.load(
+                "qtbase_" + language,
+                QLibraryInfo.location(QLibraryInfo.TranslationsPath)):
+            QApplication.instance().installTranslator(qtTranslator)
+    return translator, qtTranslator
 
 
 def writeFileAtomic(filePath, text):
@@ -308,7 +317,7 @@ class MycoSurvey(QMainWindow):
         self.settingsData.setdefault("Language", defaultLanguage())
         # Language of this session; a changed setting applies after restart
         self.language = self.settingsData["Language"]
-        self.translator = installTranslation(self.language)
+        self.translators = installTranslation(self.language)
 
         self.newProjectAct = QAction()
         self.openProjectAct = QAction()
@@ -374,6 +383,8 @@ class MycoSurvey(QMainWindow):
             self.copyFormula)
         self.measurementPanel.sporePage.btShowDiagram.clicked.connect(
             self.showDiagram)
+        self.measurementPanel.sporePage.btCompareSpores.clicked.connect(
+            self.compareSpores)
         self.measurementPanel.currentChanged.connect(
             self.changeMeasurementMode)
         self.graphicsTab.currentChanged.connect(self.cancelMeasurements)
@@ -444,16 +455,24 @@ class MycoSurvey(QMainWindow):
 
     def updateCalibrationComputation(self):
         """Recompute the scale and enable saving if the input is valid."""
-        imageDistance = int(self.calibrationPanel.edImageDistance.text())
-        objectDistance = int(self.calibrationPanel.edObjectDistance.text())
-        if imageDistance == 0 or objectDistance == 0:
+        strImageDistance = self.calibrationPanel.edImageDistance.text()
+        strObjectDistance = self.calibrationPanel.edObjectDistance.text()
+        # Fields may be empty (e.g. no calibration image measured yet or
+        # the object distance was deleted), so check before converting.
+        if strImageDistance == "" or strObjectDistance == "":
             self.calibrationPanel.edScale.setText("")
             self.calibrationPanel.btSave.setEnabled(False)
         else:
-            scale = imageDistance / objectDistance
-            strScale = "{:.3f}".format(scale)
-            self.calibrationPanel.edScale.setText(strScale)
-            self.calibrationPanel.btSave.setEnabled(True)
+            imageDistance = int(strImageDistance)
+            objectDistance = int(strObjectDistance)
+            if imageDistance == 0 or objectDistance == 0:
+                self.calibrationPanel.edScale.setText("")
+                self.calibrationPanel.btSave.setEnabled(False)
+            else:
+                scale = imageDistance / objectDistance
+                strScale = "{:.3f}".format(scale)
+                self.calibrationPanel.edScale.setText(strScale)
+                self.calibrationPanel.btSave.setEnabled(True)
         if self.calibrationPanel.edName.text() == "":
             self.calibrationPanel.btSave.setEnabled(False)
 
@@ -464,11 +483,9 @@ class MycoSurvey(QMainWindow):
         self.calibrationPanel.btDelete.setVisible(False)
         self.calibrationPanel.btSave.setVisible(True)
         self.calibrationPanel.btCancel.setVisible(True)
-        options = QFileDialog.Options()
-        imageFileName, _ = QFileDialog.getOpenFileName(
+        imageFileName, _ = FileDialog.getOpenFileName(
             self, self.tr("Select Image"), "",
-            self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"),
-            options=options)
+            self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"))
         if not imageFileName:
             self.cancelCalibration()
             return
@@ -604,11 +621,10 @@ class MycoSurvey(QMainWindow):
     def openProject(self):
         """Load a project file and redraw its measurements."""
         self.setSporeMeasurementMode()
-        options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getOpenFileName(
+        fileName, _ = FileDialog.getOpenFileName(
             self, self.tr("Open Project"),
             self.settingsData["ProjectsDirectory"],
-            self.tr("MycoSurvey Project (*.mpj)"), options=options)
+            self.tr("MycoSurvey Project (*.mpj)"))
         if not fileName:
             return
         try:
@@ -665,11 +681,10 @@ class MycoSurvey(QMainWindow):
 
     def saveProject(self):
         """Save the project as JSON file (extension .mpj)."""
-        options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getSaveFileName(
+        fileName, _ = FileDialog.getSaveFileName(
             self, self.tr("Save Project"),
             self.settingsData["ProjectsDirectory"],
-            self.tr("MycoSurvey Project (*.mpj)"), options=options)
+            self.tr("MycoSurvey Project (*.mpj)"))
         if not fileName:
             return
         try:
@@ -693,11 +708,10 @@ class MycoSurvey(QMainWindow):
 
     def exportImage(self):
         """Export the current image with its measurements as JPEG."""
-        options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getSaveFileName(
+        fileName, _ = FileDialog.getSaveFileName(
             self, self.tr("Export Image"),
             self.settingsData["ProjectsDirectory"],
-            self.tr("Images (*.jpeg *.jpg *.JPEG *.JPG)"), options=options)
+            self.tr("Images (*.jpeg *.jpg *.JPEG *.JPG)"))
         if not fileName:
             return
         try:
@@ -723,11 +737,10 @@ class MycoSurvey(QMainWindow):
 
     def exportData(self):
         """Export all measurements and statistics as CSV file."""
-        options = QFileDialog.Options()
-        fileName, _ = QFileDialog.getSaveFileName(
+        fileName, _ = FileDialog.getSaveFileName(
             self, self.tr("Export Data"),
             self.settingsData["ProjectsDirectory"],
-            self.tr("Text File (*.csv)"), options=options)
+            self.tr("Text File (*.csv)"))
         if not fileName:
             return
         try:
@@ -847,6 +860,14 @@ class MycoSurvey(QMainWindow):
             return
         statistics, _ = self.project.getSporeStatistics()
         dlg = DiagramDialog(self.project.getSporeData(), statistics, self)
+        dlg.exec_()
+
+    def compareSpores(self):
+        """Compare the spore measurements with reference spore sizes."""
+        if not self.project:
+            return
+        statistics, _ = self.project.getSporeStatistics()
+        dlg = CompareSporesDialog(statistics, self)
         dlg.exec_()
 
     def toggleMeasurements(self):
@@ -1136,9 +1157,12 @@ class MycoSurvey(QMainWindow):
                 hasStatistics)
             self.measurementPanel.sporePage.btShowDiagram.setEnabled(
                 hasStatistics)
+            self.measurementPanel.sporePage.btCompareSpores.setEnabled(
+                hasStatistics)
         else:
             self.measurementPanel.sporePage.btCopyFormula.setEnabled(False)
             self.measurementPanel.sporePage.btShowDiagram.setEnabled(False)
+            self.measurementPanel.sporePage.btCompareSpores.setEnabled(False)
             self.addLengthMeasurementAct.setEnabled(False)
             self.addSporeMeasurementAct.setEnabled(False)
             self.deleteLengthMeasurementAct.setEnabled(False)

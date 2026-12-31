@@ -90,6 +90,20 @@ QPushButton:focus {
     border: 1px solid #00b2ff;
     outline: none;
 }
+/* Sekundärer / Text-Button: transparent, Akzentfarbe als Text */
+QPushButton[flat="true"] {
+    background: transparent;
+    color: #00b2ff;
+}
+QPushButton[flat="true"]:hover {
+    background-color: #3300b2ff;  /* 20 % Akzent als Fläche */
+}
+QPushButton[flat="true"]:pressed {
+    background-color: #4d00b2ff;
+}
+QPushButton[flat="true"]:disabled {
+    color: #6100b2ff;              /* 38 % Akzent */
+}
 
 QPushButton:disabled {
     background-color: #343438;
@@ -192,6 +206,15 @@ QTextEdit[readOnly="true"],
 QPlainTextEdit[readOnly="true"] {
     background-color: #343438;
     border: 1px solid transparent;
+}
+
+/* Ungültige Eingabe (z.B. bereits vorhandener Name im Dialog "Neuer
+   Eintrag"): Property invalid="true" im Code setzen. Gilt auch bei Fokus,
+   damit der Akzent-Rand die Markierung nicht verdeckt. */
+QLineEdit[invalid="true"],
+QLineEdit[invalid="true"]:focus {
+    border: 1px solid #ff5c5c;
+    color: #ff5c5c;
 }
 
 /* Eingabefelder in einer GroupBox: dunkler als die Kartenfläche
@@ -553,6 +576,11 @@ QTableView {
 
 QListView::item, QTreeView::item, QTableView::item {
     padding: 12px 24px;
+}
+/* Editor in einer Tabellenzelle (z.B. Dialog "Neuer Eintrag"): das
+   Padding normaler Eingabefelder hätte in der Zeile keinen Platz */
+QTableView QLineEdit {
+    padding: 0 4px;
 }
 QHeaderView::section {
     background-color: #3b3b3d;

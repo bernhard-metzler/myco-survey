@@ -2,6 +2,7 @@
 .idea
 __pycache__
 archive
+data
 docs
 release
 venv

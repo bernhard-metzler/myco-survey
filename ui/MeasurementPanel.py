@@ -68,6 +68,7 @@ class SporeMeasurementPage(QWidget):
 
         self.btCopyFormula = QPushButton(self.tr("Copy Formula"))
         self.btShowDiagram = QPushButton(self.tr("Show Diagram"))
+        self.btCompareSpores = QPushButton(self.tr("Compare Spores"))
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -81,6 +82,7 @@ class SporeMeasurementPage(QWidget):
         buttonLayout.setSpacing(8)
         buttonLayout.addWidget(self.btCopyFormula)
         buttonLayout.addWidget(self.btShowDiagram)
+        buttonLayout.addWidget(self.btCompareSpores)
         layout.addLayout(buttonLayout)
         self.setLayout(layout)
 

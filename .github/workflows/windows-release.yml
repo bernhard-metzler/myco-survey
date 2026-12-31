@@ -1,7 +1,7 @@
 # Builds the Windows release of MycoSurvey with PyInstaller.
 #
 # Start it manually under Actions -> "Windows release" -> "Run workflow",
-# or push a tag like v1.2. The result is the artifact
+# or push a tag like v1.3. The result is the artifact
 # MycoSurvey_Win_V<version>, containing MycoSurvey_Win_V<version>.zip.
 # For a tag the zip is also attached to the GitHub release of that tag.
 
@@ -55,7 +55,7 @@ jobs:
         run: |
           $app = "build/dist/MycoSurvey"
           # Resources are loaded relative to the program directory
-          foreach ($dir in "help", "icons", "lang", "style") {
+          foreach ($dir in "data", "help", "icons", "lang", "style") {
             New-Item -ItemType Directory -Force "$app/$dir" | Out-Null
           }
           Copy-Item help/*.pdf "$app/help"

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.2-00b2ff">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.3-00b2ff">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776ab">
   <img alt="Qt" src="https://img.shields.io/badge/GUI-PyQt5-41cd52">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
@@ -48,6 +48,10 @@ spores, and MycoSurvey computes the statistics and the spore formula for you.
   formats (see below).
 - **Spore diagram** – scatter plot of spore length against width, including
   the statistical ranges.
+- **Spore comparison** – compare your measurements with reference spore sizes
+  of known species. Differences are coloured to show whether they lie within
+  the reference range; reference species can be added and deleted in the
+  program.
 - **Scale bar** – a scale bar that adapts automatically to the calibration,
   can be shown or hidden.
 - **Export** – export the annotated image as JPEG and the measurement data
@@ -56,7 +60,16 @@ spores, and MycoSurvey computes the statistics and the spore formula for you.
   *File → Settings…*; it is applied after restarting MycoSurvey.
 - **Customisable** – line colour and width, font colour and size of the
   measurement labels.
+- **File dialog** – own file dialog listing the newest files first.
 - **Supported image formats** – JPEG and BMP.
+
+### New in version 1.3
+
+- Comparison of the spore measurements with reference data (*Compare Spores*)
+- Own file dialog with the newest files first
+- Standard texts of Qt, e.g. in the file dialog, are shown in German if German
+  is selected as language
+- Fixed: empty distance fields in the calibration caused an error
 
 ### Spore formula formats
 
@@ -76,7 +89,7 @@ additionally the minimum (in parentheses), the mean and the maximum
 
 Download the ready-to-use Windows version, no Python installation required:
 
-**[⬇ MycoSurvey_Win_V1.2.zip](https://github.com/bernhard-metzler/myco-survey/releases/download/v1.2/MycoSurvey_Win_V1.2.zip)**
+**[⬇ MycoSurvey_Win_V1.3.zip](https://github.com/bernhard-metzler/myco-survey/releases/download/v1.3/MycoSurvey_Win_V1.3.zip)**
 (all versions on the [releases page](https://github.com/bernhard-metzler/myco-survey/releases))
 
 Unzip the file and start `MycoSurvey.exe` in the unzipped folder `MycoSurvey`.
@@ -126,9 +139,18 @@ python MycoSurvey.py
      of the width.
    - *Length measurement*: click the start and the end point.
 4. **Evaluate** – the measurement panel shows the measurements and statistics.
-   Copy the spore formula or open the spore diagram.
+   Copy the spore formula, open the spore diagram or compare the spores with
+   the reference data of a known species.
 5. **Save and export** – save the project (`.mpj`) and export the image (JPEG)
    or the data (CSV) via *File → Export*.
+
+### Reference data
+
+The reference spore sizes are stored in `data/SporesData.csv` (UTF-8, separated
+by semicolons, decimal comma). If the file does not exist, it is created without
+entries. Each row holds the species name, five values each (minimum, 10th
+percentile, mean, 90th percentile, maximum) for length (`L1`–`L5`), width
+(`W1`–`W5`) and *Q* (`Q1`–`Q5`), and the source. Unknown values stay empty.
 
 ### Mouse and keyboard
 
@@ -140,8 +162,8 @@ python MycoSurvey.py
 | Show magnifier                | Hold <kbd>Shift</kbd> |
 
 A detailed user manual is available in English
-([`help/Manual-EN-V1.2.pdf`](help/Manual-EN-V1.2.pdf)) and German
-([`help/Anleitung-DE-V1.2.pdf`](help/Anleitung-DE-V1.2.pdf)). *Help → Manual*
+([`help/Manual-EN-V1.3.pdf`](help/Manual-EN-V1.3.pdf)) and German
+([`help/Anleitung-DE-V1.3.pdf`](help/Anleitung-DE-V1.3.pdf)). *Help → Manual*
 opens it in the language of the user interface.
 
 ## Building a standalone executable
@@ -155,6 +177,7 @@ pyinstaller MycoSurvey.spec
 
 The executable is created in `dist/`. Because the resources are not bundled
 into it, place it next to the folders `help/`, `icons/`, `lang/` and `style/`.
+The folder `data/` is created when the reference data are first used.
 
 The Windows release is built by the GitHub Actions workflow
 [`windows-release.yml`](.github/workflows/windows-release.yml). Pushing a tag
@@ -184,9 +207,13 @@ ui/                  Dialogs, panels and the image view
   MeasurementPanel.py  Measurement tables and statistics
   CalibrationPanel.py  Calibration management
   DiagramDialog.py     Spore diagram (Matplotlib)
+  CompareSpores.py     Comparison with reference spore sizes
+  SporeEntryDialog.py  Input of a reference species
+  FileDialog.py        File dialog in the style of the application
   NewProjectDialog.py  Creation of new projects
   SettingsDialog.py    Application settings
   AboutDialog.py       About dialog
+data/                Reference spore sizes (CSV)
 icons/               Application and toolbar icons
 lang/                Translation files
 style/               Qt stylesheet and its icons

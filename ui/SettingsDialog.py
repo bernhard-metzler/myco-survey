@@ -17,8 +17,10 @@
 """Dialog for editing the application settings."""
 
 from PyQt5.QtWidgets import (QDialog, QGridLayout, QLabel, QLineEdit,
-                             QFileDialog, QPushButton, QDialogButtonBox,
+                             QPushButton, QDialogButtonBox,
                              QColorDialog, QSpinBox, QComboBox)
+
+from ui import FileDialog
 
 
 class SettingsDialog(QDialog):
@@ -77,7 +79,7 @@ class SettingsDialog(QDialog):
         self.btSaveCancel.rejected.connect(self.reject)
 
     def selectProjectsDirectory(self):
-        directoryName = QFileDialog.getExistingDirectory(
+        directoryName = FileDialog.getExistingDirectory(
             self, self.tr("Select Projects Directory"),
             self.edProjectsDirectory.text())
         if directoryName:

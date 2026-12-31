@@ -33,7 +33,7 @@ class AboutDialog(QDialog):
         lbIcon = QLabel()
         lbIcon.setPixmap(QPixmap.fromImage(image))
         lbIcon.setAlignment(Qt.AlignHCenter)
-        strTitle = "MycoSurvey 1.2"
+        strTitle = "MycoSurvey 1.3"
         lbTitle = QLabel(strTitle)
         lbTitle.setFont(QFont("Arial", 16))
         lbTitle.setAlignment(Qt.AlignHCenter)

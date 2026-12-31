@@ -19,9 +19,11 @@
 import os
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (QDialog, QGridLayout, QLabel, QFileDialog,
+from PyQt5.QtWidgets import (QDialog, QGridLayout, QLabel,
                              QPushButton, QDialogButtonBox, QComboBox,
                              QListWidget, QListWidgetItem)
+
+from ui import FileDialog
 
 
 class NewProjectDialog(QDialog):
@@ -67,11 +69,9 @@ class NewProjectDialog(QDialog):
 
     def selectImageFiles(self):
         """Let the user pick image files and add them to the list."""
-        options = QFileDialog.Options()
-        fileNames, _ = QFileDialog.getOpenFileNames(
+        fileNames, _ = FileDialog.getOpenFileNames(
             self, self.tr("Select Images"), self.projectsDirectory,
-            self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"),
-            options=options)
+            self.tr("Images (*.jpeg *.JPEG *.jpg *.JPG *.bmp *.BMP)"))
         for fileName in fileNames:
             item = QListWidgetItem()
             shortFileName, _ = os.path.splitext(os.path.basename(fileName))
