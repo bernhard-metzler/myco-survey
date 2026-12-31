@@ -111,6 +111,6 @@ jobs:
           $zip = "MycoSurvey_Win_V${{ steps.version.outputs.version }}.zip"
           gh release view $env:GITHUB_REF_NAME 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:GITHUB_REF_NAME --title "MycoSurvey $env:GITHUB_REF_NAME" --notes "Windows release"
+            gh release create $env:GITHUB_REF_NAME --title "MycoSurvey ${{ steps.version.outputs.version }}" --notes "Windows release"
           }
           gh release upload $env:GITHUB_REF_NAME $zip --clobber
